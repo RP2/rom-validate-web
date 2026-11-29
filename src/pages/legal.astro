@@ -1,0 +1,156 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { SITE_NAME } from "@/consts";
+
+const description =
+  "Legal notice for RomVerify: affiliation, acceptable use, DAT attribution, warranty, and license.";
+const updated = "2026-11-29";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: "Legal notice",
+  description,
+  dateModified: updated,
+  isPartOf: {
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: "https://arv.rileyperalta.com/",
+  },
+};
+---
+
+<Layout
+  title={`Legal notice | ${SITE_NAME}`}
+  description={description}
+  structuredData={structuredData}
+>
+  <main class="container mx-auto max-w-3xl px-4 py-10">
+    <div class="space-y-8">
+      <header class="space-y-3 text-center">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+          Legal notice
+        </h1>
+        <p class="text-muted-foreground text-sm">
+          Last updated <time datetime={updated}>November 29, 2026</time>
+        </p>
+      </header>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">No affiliation</h2>
+        <p class="text-muted-foreground">
+          RomVerify is an independent project by Riley Peralta. It is not
+          affiliated with, sponsored by, or endorsed by No-Intro, Redump,
+          Libretro, Nintendo, Sony, Sega, or any console manufacturer. All
+          project names, game names, console names, and trademarks belong to
+          their respective owners.
+        </p>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">ROM files and acceptable use</h2>
+        <div class="text-muted-foreground space-y-4">
+          <p>
+            RomVerify does not host or distribute ROM files. It reads the files
+            you select in your browser and fetches DAT metadata from the
+            Libretro database.
+          </p>
+          <p>
+            Use RomVerify only with backups you legally own. You are responsible
+            for following the copyright laws in your country. Do not use this
+            project to distribute copyrighted game files.
+          </p>
+        </div>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">DAT data and attribution</h2>
+        <div class="text-muted-foreground space-y-4">
+          <p>
+            No-Intro and Redump publish the DAT data. RomVerify downloads DAT
+            files from the Libretro database mirror. The Libretro database
+            repository is licensed under CC BY-SA 4.0.
+          </p>
+          <p>
+            The bundled Nintendo DS DAT is No-Intro data distributed through the
+            Libretro database. Its header keeps the contributor list. See the{
+              " "
+            }
+            <a class="text-primary hover:underline" href="/dats/NOTICE.txt"
+              >bundled DAT notice</a
+            >.
+          </p>
+          <p>
+            DAT files are not covered by the MIT license for the RomVerify
+            source code. See the{" "}
+            <a
+              class="text-primary hover:underline"
+              href="https://github.com/RP2/rom-validate-web/blob/master/THIRD_PARTY_NOTICES.md"
+              target="_blank"
+              rel="noopener noreferrer">third-party notices</a
+            >.
+          </p>
+        </div>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">No warranty</h2>
+        <p class="text-muted-foreground">
+          RomVerify is provided as is and without warranty. Validation is
+          informational. DAT files may be incomplete, outdated, or different
+          from your region or revision. RomVerify does not guarantee that a
+          result is correct or that a file is playable.
+        </p>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">Limitation of liability</h2>
+        <p class="text-muted-foreground">
+          To the extent permitted by law, Riley Peralta is not liable for any
+          direct, indirect, incidental, or consequential damage that results
+          from the use of RomVerify or its results.
+        </p>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">License</h2>
+        <p class="text-muted-foreground">
+          The RomVerify source code is licensed under the{" "}
+          <a
+            class="text-primary hover:underline"
+            href="https://github.com/RP2/rom-validate-web/blob/master/LICENSE"
+            target="_blank"
+            rel="noopener noreferrer">MIT license</a
+          >. DAT files and third-party assets keep their own terms.
+        </p>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">Copyright</h2>
+        <p class="text-muted-foreground">
+          Copyright 2026 Riley Peralta. Game titles, console names, and
+          associated trademarks remain the property of their owners.
+        </p>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">Contact</h2>
+        <p class="text-muted-foreground">
+          For legal or content concerns, open an issue on{" "}
+          <a
+            class="text-primary hover:underline"
+            href="https://github.com/RP2/rom-validate-web/issues"
+            target="_blank"
+            rel="noopener noreferrer">GitHub</a
+          >.
+        </p>
+      </section>
+
+      <p class="text-center text-sm">
+        <a class="text-primary hover:underline" href="/privacy/"
+          >Read the privacy policy</a
+        >
+      </p>
+    </div>
+  </main>
+</Layout>

@@ -60,9 +60,11 @@ All commands are run from the root of the project:
 
 Open issues or PRs on [GitHub](https://github.com/RP2/rom-validate-web).
 
-## License
+## License and data
 
-[MIT](LICENSE)
+The source code is [MIT](LICENSE).
+
+DAT files are not covered by the MIT license. They come from No-Intro and Redump through the Libretro database and remain subject to their terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Related
 

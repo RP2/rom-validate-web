@@ -1,0 +1,14 @@
+Nintendo - Nintendo DS (Encrypted).dat
+
+Source: No-Intro (https://no-intro.org/)
+Distributed through the Libretro database:
+https://github.com/libretro/libretro-database
+
+The Libretro database repository is licensed under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+This DAT file is not covered by the MIT license for the RomVerify source code.
+The contributor list remains in the DAT header.
+
+No-Intro and Nintendo are the property of their respective owners.
+RomVerify is not affiliated with or endorsed by No-Intro or Nintendo.

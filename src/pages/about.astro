@@ -55,7 +55,7 @@ const structuredData = [
   description={pageDescription}
   structuredData={structuredData}
 >
-  <main class="container mx-auto max-w-4xl px-4 py-8">
+  <main class="container mx-auto max-w-3xl px-4 py-10">
     <div class="space-y-8">
       <header class="space-y-4 text-center">
         <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
@@ -65,12 +65,11 @@ const structuredData = [
           Hashes, DAT files, and good dumps, explained.
         </p>
         <p class="text-muted-foreground text-sm">
-          Last updated
-          <time datetime={updated}>November 29, 2026</time>
+          Last updated <time datetime={updated}>November 29, 2026</time>
         </p>
       </header>
 
-      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+      <section class="border-border space-y-4 border-t pt-8">
         <h2 class="text-2xl font-semibold">What ROM validation is</h2>
         <div class="text-muted-foreground space-y-4">
           <p>
@@ -98,7 +97,7 @@ const structuredData = [
         </p>
       </section>
 
-      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+      <section class="border-border space-y-4 border-t pt-8">
         <h2 class="text-2xl font-semibold">What gets compared</h2>
         <p class="text-muted-foreground">
           RomVerify calculates all three hashes for every file. A DAT entry
@@ -135,7 +134,7 @@ const structuredData = [
         </div>
       </section>
 
-      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+      <section class="border-border space-y-4 border-t pt-8">
         <h2 class="text-2xl font-semibold">What the results mean</h2>
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-left text-sm">
@@ -199,7 +198,7 @@ const structuredData = [
         </div>
       </section>
 
-      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+      <section class="border-border space-y-4 border-t pt-8">
         <h2 class="text-2xl font-semibold">How validation runs</h2>
         <ol class="text-muted-foreground list-decimal space-y-3 pl-5">
           <li>Drop files on the page, or select them with the file picker.</li>
@@ -222,7 +221,7 @@ const structuredData = [
         </ol>
       </section>
 
-      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+      <section class="border-border space-y-4 border-t pt-8">
         <h2 class="text-2xl font-semibold">Supported platforms and formats</h2>
         <p class="text-muted-foreground">
           Nintendo DS uses both a bundled encrypted DAT and the regular No-Intro
@@ -320,9 +319,14 @@ const structuredData = [
           RomVerify skips .cue files because they only describe tracks. Validate
           the .bin or disc image instead.
         </p>
+        <p class="text-muted-foreground text-sm">
+          Compressed and container formats such as .cso, .wbfs, .ciso, .cdi,
+          .gdi, and .pbp may not match a DAT entry. Most DATs describe a raw
+          image or track, not the compressed wrapper.
+        </p>
       </section>
 
-      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+      <section class="border-border space-y-4 border-t pt-8">
         <h2 class="text-2xl font-semibold">What it does not do</h2>
         <ul class="text-muted-foreground list-disc space-y-2 pl-5">
           <li>It does not repair or rebuild damaged files.</li>
@@ -333,51 +337,36 @@ const structuredData = [
         </ul>
       </section>
 
-      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+      <section class="border-border space-y-4 border-t pt-8">
         <h2 class="text-2xl font-semibold">Privacy</h2>
-        <div class="text-muted-foreground space-y-4">
-          <p>
-            RomVerify processes ROM files in your browser. It does not upload
-            them to a server. Hashing runs in Web Workers on your device.
-          </p>
-          <p>
-            The only network requests are for page assets and public DAT files
-            from Libretro's database mirror. RomVerify caches parsed DAT files
-            in IndexedDB for 24 hours. It stores your theme and validation
-            settings in localStorage.
-          </p>
-          <p>
-            The site has no analytics, tracking cookies, or third-party
-            monitoring scripts. It is hosted on Cloudflare Pages. Read the
-            <a
-              class="text-primary hover:underline"
-              href="https://www.cloudflare.com/privacypolicy/"
-              target="_blank"
-              rel="noopener noreferrer">Cloudflare privacy policy</a
-            >.
-          </p>
-          <p>
-            The source code is public. You can review every line on
-            <a
-              class="text-primary hover:underline"
-              href="https://github.com/RP2/rom-validate-web"
-              target="_blank"
-              rel="noopener noreferrer">GitHub</a
-            >.
-          </p>
-        </div>
-      </section>
-
-      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
-        <h2 class="text-2xl font-semibold">Legal notice</h2>
         <p class="text-muted-foreground">
-          RomVerify is a tool for game preservation and for checking backups of
-          games you own. It is not a source for copyrighted game files. Follow
-          the copyright laws in your country.
+          RomVerify processes ROM files in your browser and does not upload
+          them. It caches DAT files in IndexedDB for 24 hours and stores theme
+          and validation settings in localStorage. It has no analytics or
+          tracking scripts.
+        </p>
+        <p class="text-sm">
+          <a class="text-primary hover:underline" href="/privacy/"
+            >Read the privacy policy</a
+          >.
         </p>
       </section>
 
-      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">Legal notice</h2>
+        <p class="text-muted-foreground">
+          RomVerify is an independent tool for checking backups of games you
+          own. It is not affiliated with No-Intro, Redump, Libretro, or any
+          console manufacturer. It does not host ROM files.
+        </p>
+        <p class="text-sm">
+          <a class="text-primary hover:underline" href="/legal/"
+            >Read the full legal notice</a
+          >.
+        </p>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
         <h2 class="text-2xl font-semibold">Resources</h2>
         <ul class="space-y-2 text-sm">
           <li>
@@ -386,8 +375,7 @@ const structuredData = [
               href="https://datomatic.no-intro.org/"
               target="_blank"
               rel="noopener noreferrer">No-Intro DAT-o-MATIC</a
-            >
-            for No-Intro DAT files.
+            > for No-Intro DAT files.
           </li>
           <li>
             <a
@@ -395,8 +383,7 @@ const structuredData = [
               href="http://redump.org/downloads/"
               target="_blank"
               rel="noopener noreferrer">Redump downloads</a
-            >
-            for disc DAT files.
+            > for disc DAT files.
           </li>
           <li>
             <a
@@ -404,8 +391,7 @@ const structuredData = [
               href="https://github.com/libretro/libretro-database"
               target="_blank"
               rel="noopener noreferrer">Libretro database</a
-            >
-            for the DAT mirror that RomVerify uses.
+            > for the DAT mirror that RomVerify uses.
           </li>
           <li>
             <a
@@ -413,8 +399,7 @@ const structuredData = [
               href="https://github.com/RP2/auto-rom-validator"
               target="_blank"
               rel="noopener noreferrer">Auto ROM Validator CLI</a
-            >
-            for the original Python version.
+            > for the original Python version.
           </li>
           <li>
             <a
@@ -422,8 +407,15 @@ const structuredData = [
               href="https://github.com/RP2/rom-validate-web"
               target="_blank"
               rel="noopener noreferrer">RomVerify source</a
-            >
-            on GitHub.
+            > on GitHub.
+          </li>
+          <li>
+            <a
+              class="text-primary hover:underline"
+              href="https://github.com/RP2/rom-validate-web/blob/master/THIRD_PARTY_NOTICES.md"
+              target="_blank"
+              rel="noopener noreferrer">Third-party notices</a
+            > for DAT and software licenses.
           </li>
         </ul>
       </section>

@@ -15,7 +15,7 @@ const faqs = [
   },
   {
     q: "Does RomVerify upload my ROM files?",
-    a: "No. Hashing and validation run in your browser with Web Workers. Your ROM files never leave your device. The only network requests are for public DAT files from the Libretro database mirror.",
+    a: "No. Hashing and validation run in your browser with Web Workers. Your ROM files never leave your device. The only network requests are for page assets and public DAT files from the Libretro database mirror.",
   },
   {
     q: "Which DAT files does RomVerify use?",
@@ -109,18 +109,17 @@ const structuredData = [
 
       <!-- Content -->
       <section
-        class="bg-card space-y-6 rounded-lg border p-6 shadow-sm"
+        class="border-border space-y-6 border-t pt-8"
         aria-labelledby="faq"
       >
         <h2 id="faq" class="text-2xl font-semibold">
           Frequently asked questions
         </h2>
         <p class="text-muted-foreground text-sm">
-          Short answers below. Read
-          <a class="text-primary hover:underline" href="/about/"
-            >how ROM validation works</a
-          >
-          for the full guide.
+          Short answers below. Read <a
+            class="text-primary hover:underline"
+            href="/about/">how ROM validation works</a
+          > for the full guide.
         </p>
         <div class="space-y-4">
           {
