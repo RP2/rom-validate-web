@@ -256,11 +256,15 @@ export default function Header() {
         <div className="flex items-center space-x-2">
           <div className="bg-primary hidden h-8 w-8 items-center justify-center rounded-md sm:flex">
             <span className="text-primary-foreground text-xs font-bold">
-              ARV
+              RV
             </span>
           </div>
-          <a className="text-lg font-bold hover:underline" href="/">
-            Auto ROM Validator
+          <a
+            className="text-lg font-bold hover:underline"
+            href="/"
+            aria-label="RomVerify home"
+          >
+            RomVerify
           </a>
         </div>
 

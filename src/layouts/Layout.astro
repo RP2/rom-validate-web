@@ -2,13 +2,34 @@
 import "../styles/global.css";
 import Header from "@/components/Header.tsx";
 import { Toaster } from "sonner";
+import {
+  OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SITE_URL,
+} from "@/consts";
 
 export interface Props {
   title: string;
   description?: string;
+  image?: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
 }
 
-const { title, description = "Validate your ROM files online" } = Astro.props;
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  image = OG_IMAGE,
+  structuredData,
+  noindex = false,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(SITE_URL);
+const canonical = new URL(Astro.url.pathname, site);
+const imageUrl = new URL(image, site);
+const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
 ---
 
 <script is:inline>
@@ -40,14 +61,82 @@ const { title, description = "Validate your ROM files online" } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="application-name" content={SITE_NAME} />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link
+      rel="preconnect"
+      href="https://raw.githubusercontent.com"
+      crossorigin
+    />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE_NAME} — ${SITE_TAGLINE}`} />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={`${SITE_NAME} — ${SITE_TAGLINE}`} />
+    <meta name="theme-color" content="#0b0f14" />
+
+    {
+      jsonLd && (
+        <script type="application/ld+json" is:inline set:html={jsonLd} />
+      )
+    }
+
     <title>{title}</title>
   </head>
-  <body class="bg-background text-foreground h-full antialiased">
-    <div class="flex min-h-full flex-col">
-      <Header client:load />
+  <body
+    class="bg-background text-foreground flex min-h-full flex-col antialiased"
+  >
+    <Header client:load />
+    <div class="flex-1">
       <slot />
-      <Toaster client:load richColors position="top-center" />
     </div>
+    <footer class="border-border border-t">
+      <div
+        class="text-muted-foreground container mx-auto flex max-w-4xl flex-col gap-2 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between"
+      >
+        <p>
+          {SITE_NAME} — private ROM hash checking in your browser.
+        </p>
+        <nav class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Footer">
+          <a class="hover:text-foreground" href="/">Home</a>
+          <a class="hover:text-foreground" href="/about/">How it works</a>
+          <a
+            class="hover:text-foreground"
+            href="https://github.com/RP2/rom-validate-web"
+            target="_blank"
+            rel="noopener noreferrer">GitHub</a
+          >
+          <a
+            class="hover:text-foreground"
+            href="https://no-intro.org/"
+            target="_blank"
+            rel="noopener noreferrer">No-Intro</a
+          >
+          <a
+            class="hover:text-foreground"
+            href="http://redump.org/"
+            target="_blank"
+            rel="noopener noreferrer">Redump</a
+          >
+        </nav>
+      </div>
+    </footer>
+    <Toaster client:load richColors position="top-center" />
   </body>
 </html>

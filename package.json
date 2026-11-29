@@ -1,5 +1,6 @@
 {
   "name": "rom-validate-web",
+  "description": "RomVerify — ROM hash checker and DAT validator for No-Intro and Redump files in the browser.",
   "type": "module",
   "version": "0.0.1",
   "scripts": {

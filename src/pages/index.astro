@@ -2,23 +2,114 @@
 import Layout from "@/layouts/Layout.astro";
 import FileUpload from "@/components/FileUpload.tsx";
 import ValidationResults from "@/components/ValidationResults.tsx";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/consts";
+
+const faqs = [
+  {
+    q: "What is a ROM hash checker?",
+    a: "A ROM hash checker calculates a file's CRC32, MD5, or SHA-1 value and compares it with the value published in a ROM database. If the values match, the file is a known good copy. If they differ, the file is a different revision, a hack, or a bad dump.",
+  },
+  {
+    q: "What is a good ROM dump?",
+    a: "A good dump is a file whose hashes match a trusted database entry exactly. No-Intro calls these verified dumps. Redump uses the same idea for disc images. A good dump has the same size and hash values as the reference file.",
+  },
+  {
+    q: "Does RomVerify upload my ROM files?",
+    a: "No. Hashing and validation run in your browser with Web Workers. Your ROM files never leave your device. The only network requests are for public DAT files from the Libretro database mirror.",
+  },
+  {
+    q: "Which DAT files does RomVerify use?",
+    a: "Cartridge systems use No-Intro DAT files. Disc systems use Redump DAT files. Nintendo DS also uses a bundled encrypted DAT so encrypted and decrypted dumps can both be checked. The app downloads DATs from Libretro's public mirror and caches them for 24 hours.",
+  },
+  {
+    q: "Can RomVerify rename ROM files?",
+    a: "Yes. When a file matches a DAT entry but its name differs, RomVerify shows the official name and offers a renamed download. Browsers cannot rename files in place, so the app downloads a copy or a ZIP archive.",
+  },
+  {
+    q: "Why is my ROM invalid or unknown?",
+    a: "Invalid means the file size matches a DAT entry but the hashes do not, which often points to a different revision or a bad dump. Unknown means no size or hash match was found, which is common for ROM hacks, homebrew, or unsupported formats.",
+  },
+];
+
+const platforms = [
+  "Nintendo Entertainment System",
+  "Super Nintendo",
+  "Nintendo 64",
+  "Game Boy",
+  "Game Boy Color",
+  "Game Boy Advance",
+  "Nintendo DS",
+  "Nintendo 3DS",
+  "GameCube",
+  "Wii",
+  "PlayStation",
+  "PlayStation 2",
+  "PSP",
+  "Sega Genesis",
+  "Dreamcast",
+];
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: SITE_NAME,
+    url: "https://arv.rileyperalta.com/",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Any (web browser)",
+    browserRequirements: "Requires JavaScript",
+    description: SITE_DESCRIPTION,
+    isAccessibleForFree: true,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    featureList: [
+      "CRC32, MD5, and SHA-1 hashing",
+      "No-Intro and Redump DAT validation",
+      "Bulk ROM validation",
+      "Rename to official DAT names",
+      "Client-side processing",
+    ],
+    creator: {
+      "@type": "Person",
+      name: "Riley Peralta",
+      url: "https://github.com/RP2",
+    },
+    sameAs: ["https://github.com/RP2/rom-validate-web"],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.a,
+      },
+    })),
+  },
+];
 ---
 
 <Layout
-  title="Bulk ROM Validation in the Browser"
-  description="A web app for validating your ROM files using No-Intro and Redump database DAT files. Built by Riley Peralta."
+  title={SITE_TITLE}
+  description={SITE_DESCRIPTION}
+  structuredData={structuredData}
 >
   <main class="container mx-auto max-w-4xl px-4 py-8">
     <div class="space-y-8 pb-32">
       <!-- Header Section -->
       <div class="space-y-4 text-center">
         <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
-          Browser Based ROM Validation
+          ROM Hash Checker and DAT Validator
         </h1>
         <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-          Validate and standardize your ROM backup collection using official
-          No-Intro and Redump database DAT files. Upload your ROM files and get
-          detailed validation results.
+          Verify ROM files against No-Intro and Redump DAT files. Check CRC32,
+          MD5, and SHA-1 hashes, spot bad dumps, and rename files to their
+          official names. Free, private, and fully in your browser.
         </p>
       </div>
 
@@ -114,6 +205,128 @@ import ValidationResults from "@/components/ValidationResults.tsx";
       <div id="results-section" class="hidden">
         <ValidationResults client:load />
       </div>
+
+      <!-- Content -->
+      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+        <h2 class="text-2xl font-semibold">How ROM verification works</h2>
+        <ol class="text-muted-foreground list-decimal space-y-3 pl-5">
+          <li>
+            <strong class="text-foreground">Calculate the hashes.</strong> The app
+            reads the file in the browser and calculates CRC32, MD5, and SHA-1 at
+            the same time.
+          </li>
+          <li>
+            <strong class="text-foreground">Load the DAT file.</strong> It downloads
+            the No-Intro or Redump DAT for the detected platform and caches it for
+            24 hours.
+          </li>
+          <li>
+            <strong class="text-foreground">Compare and report.</strong> A hash match
+            means the file is a known good dump. A size match with different hashes
+            is marked invalid. No match is marked unknown.
+          </li>
+        </ol>
+      </section>
+
+      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+        <h2 class="text-2xl font-semibold">What RomVerify checks</h2>
+        <p class="text-muted-foreground">
+          Every file gets three hashes. DAT entries usually publish one or more
+          of them, so a match on any hash is enough to identify the file.
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-border border-b">
+                <th class="py-2 pr-4 font-semibold">Hash</th>
+                <th class="py-2 pr-4 font-semibold">Length</th>
+                <th class="py-2 font-semibold">Used for</th>
+              </tr>
+            </thead>
+            <tbody class="text-muted-foreground">
+              <tr class="border-border border-b">
+                <td class="py-2 pr-4 font-mono">CRC32</td>
+                <td class="py-2 pr-4">8 hex characters</td>
+                <td class="py-2">Fast checksums in No-Intro and patch tools</td>
+              </tr>
+              <tr class="border-border border-b">
+                <td class="py-2 pr-4 font-mono">MD5</td>
+                <td class="py-2 pr-4">32 hex characters</td>
+                <td class="py-2">Older DAT entries and patch documentation</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-mono">SHA-1</td>
+                <td class="py-2 pr-4">40 hex characters</td>
+                <td class="py-2">Current No-Intro and Redump records</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+        <h2 class="text-2xl font-semibold">No-Intro and Redump DAT files</h2>
+        <p class="text-muted-foreground">
+          No-Intro maintains DAT files for cartridge and handheld games. Redump
+          maintains DAT files for optical discs. Both databases record the
+          official name, size, and hashes for each known release.
+        </p>
+        <p class="text-muted-foreground">
+          RomVerify downloads the DAT for the platform it detects from
+          Libretro's public database mirror. It checks the DAT cache first, so
+          repeat validations do not download the same file again. Nintendo DS
+          gets an extra bundled DAT for encrypted dumps.
+        </p>
+      </section>
+
+      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+        <h2 class="text-2xl font-semibold">Supported platforms</h2>
+        <p class="text-muted-foreground">
+          The validator covers Nintendo, Sony, and Sega systems, from 8-bit
+          cartridges to DVD-based consoles.
+        </p>
+        <ul
+          class="text-muted-foreground grid grid-cols-1 gap-1 text-sm sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {platforms.map((platform) => <li>{platform}</li>)}
+        </ul>
+        <p class="text-muted-foreground text-sm">
+          Accepted formats include .nes, .sfc, .smc, .n64, .z64, .gb, .gbc,
+          .gba, .nds, .3ds, .iso, .gcm, .ciso, .wbfs, .bin, .cso, .pbp, .md,
+          .gen, .smd, .cdi, and .gdi. See the <a
+            class="text-primary hover:underline"
+            href="/about/">full platform list</a
+          >.
+        </p>
+      </section>
+
+      <section class="bg-card space-y-4 rounded-lg border p-6 shadow-sm">
+        <h2 class="text-2xl font-semibold">Private by design</h2>
+        <p class="text-muted-foreground">
+          ROM files are never uploaded. Hashing runs in Web Workers on your
+          device. There is no account, no tracking, and no analytics. The only
+          network requests are for public DAT files and the page assets.
+        </p>
+      </section>
+
+      <section
+        class="bg-card space-y-6 rounded-lg border p-6 shadow-sm"
+        aria-labelledby="faq"
+      >
+        <h2 id="faq" class="text-2xl font-semibold">
+          Frequently asked questions
+        </h2>
+        <div class="space-y-4">
+          {
+            faqs.map((faq) => (
+              <div class="space-y-1">
+                <h3 class="font-semibold">{faq.q}</h3>
+                <p class="text-muted-foreground">{faq.a}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
     </div>
   </main>
 </Layout>

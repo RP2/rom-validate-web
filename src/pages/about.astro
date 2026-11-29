@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/consts";
 import {
   Card,
   CardContent,
@@ -9,21 +10,39 @@ import {
 } from "@/components/ui/card.tsx";
 import { Badge } from "@/components/ui/badge.tsx";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert.tsx";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: "How ROM Validation Works",
+  description: SITE_DESCRIPTION,
+  author: {
+    "@type": "Person",
+    name: "Riley Peralta",
+    url: "https://github.com/RP2",
+  },
+  isPartOf: {
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: "https://arv.rileyperalta.com/",
+  },
+};
 ---
 
 <Layout
-  title="About the ROM Validator"
-  description="Learn how this Web based ROM Validator checks ROM files against No-Intro and Redump databases in your browser. Completely private, all data stays on your device."
+  title={`How ROM Validation Works — No-Intro & Redump | ${SITE_NAME}`}
+  description="Learn how ROM hashes, No-Intro and Redump DAT files, and good dump detection work. All validation runs privately in your browser."
+  structuredData={structuredData}
 >
   <main class="container mx-auto max-w-4xl px-4 py-8">
     <div class="space-y-8">
       <!-- Header -->
       <div class="space-y-4 text-center">
         <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
-          About Web ROM Validator
+          How ROM Validation Works
         </h1>
         <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-          Check ROM files against official databases in your browser
+          ROM hashes, No-Intro and Redump DAT files, and good dumps explained
         </p>
       </div>
 
@@ -33,9 +52,9 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert.tsx";
           <h2 class="mb-4 text-2xl font-semibold">What is ROM Validation?</h2>
           <div class="space-y-4">
             <p class="text-muted-foreground">
-              ROM validation checks that a ROM file matches a known good copy.
-              The app compares hashes from your file against hashes in a
-              database. This shows if your copy is correct and complete.
+              RomVerify checks that a ROM file matches a known good copy. It
+              compares hashes from your file against hashes in a database. This
+              shows if your copy is correct and complete.
             </p>
 
             <p class="text-muted-foreground">

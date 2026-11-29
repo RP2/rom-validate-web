@@ -1,6 +1,6 @@
-# Auto ROM Validator Web
+# RomVerify
 
-Validate ROM files against No-Intro and Redump databases directly in your browser.
+RomVerify (formerly Auto ROM Validator) validates ROM files against No-Intro and Redump databases directly in your browser.
 
 ## Features
 
