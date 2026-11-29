@@ -41,7 +41,7 @@ const redumpCount = Object.values(PLATFORMS).filter((p) =>
   p.includes("redump"),
 ).length;
 
-console.log(`\n� Configuration Summary:`);
+console.log(`\nConfiguration Summary:`);
 console.log(`  🎮 ${totalPlatforms} platforms supported`);
 console.log(
   `  🔧 ${noIntroCount} No-Intro sources, ${redumpCount} Redump sources`,
@@ -56,4 +56,5 @@ if (detectedCount === testFiles.length - 1) {
   console.log("\n🎉 All configuration tests passed!");
 } else {
   console.log("\n⚠️  Some configuration issues detected");
+  process.exit(1);
 }

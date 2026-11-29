@@ -80,10 +80,7 @@ export default function ValidationProgress({
   const processingCount = useMemo(
     () =>
       files.filter(
-        (f) =>
-          f.status === "hashing" ||
-          f.status === "validating" ||
-          f.status === "processing",
+        (f) => f.status === "hashing" || f.status === "validating",
       ).length,
     [files],
   );
@@ -99,11 +96,7 @@ export default function ValidationProgress({
     // Each file contributes: completed=100%, processing=its progress%, pending=0%
     const totalProgress = files.reduce((sum, f) => {
       if (f.status === "completed" || f.status === "error") return sum + 100;
-      if (
-        f.status === "hashing" ||
-        f.status === "validating" ||
-        f.status === "processing"
-      )
+      if (f.status === "hashing" || f.status === "validating")
         return sum + f.progress;
       return sum;
     }, 0);

@@ -132,7 +132,7 @@ console.log("\n📋 Retry Logic Tests");
 
 // Simulate the fetchWithRetry logic
 class MockFetcher {
-  private attempts = 0;
+  protected attempts = 0;
   private failUntil: number;
 
   constructor(failUntil: number) {

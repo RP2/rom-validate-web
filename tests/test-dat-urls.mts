@@ -44,4 +44,5 @@ if (successCount === totalCount) {
   console.log("🎉 All DAT files are accessible!");
 } else {
   console.log("⚠️  Some DAT files are inaccessible - check network or URLs");
+  process.exit(1);
 }
