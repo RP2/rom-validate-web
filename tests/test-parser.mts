@@ -48,16 +48,8 @@ game (
   assertEqual(entries[0].name, "Pokemon Ruby (USA)", "name is game name");
   assertEqual(entries[0].size, 16777216, "size parsed correctly");
   assertEqual(entries[0].crc32, "AABBCCDD", "crc32 is uppercase");
-  assertEqual(
-    entries[0].md5,
-    "1234567890abcdef1234567890abcdef",
-    "md5 is lowercase",
-  );
-  assertEqual(
-    entries[0].sha1,
-    "aabbccdd11223344aabbccdd11223344aabbccdd",
-    "sha1 is lowercase",
-  );
+  assertEqual(entries[0].md5, "1234567890abcdef1234567890abcdef", "md5 is lowercase");
+  assertEqual(entries[0].sha1, "aabbccdd11223344aabbccdd11223344aabbccdd", "sha1 is lowercase");
   assertEqual(entries[0].region, "USA", "region detected as USA");
 }
 
@@ -84,11 +76,7 @@ game (
   assertEqual(entries.length, 1, "1 entry returned");
   assertEqual(entries[0].name, "Mario Kart (Europe)", "name parsed correctly");
   assertEqual(entries[0].size, 524288, "size parsed correctly");
-  assertEqual(
-    entries[0].crc32,
-    "1234ABCD",
-    "crc parsed in multi-line rom block",
-  );
+  assertEqual(entries[0].crc32, "1234ABCD", "crc parsed in multi-line rom block");
   assertEqual(entries[0].region, "Europe", "region detected as Europe");
 }
 
@@ -148,11 +136,7 @@ game (
 
   const entries = parseDAT(dat);
   assertEqual(entries.length, 1, "1 entry returned");
-  assertEqual(
-    entries[0].platform,
-    undefined,
-    "platform is undefined for unknown extension",
-  );
+  assertEqual(entries[0].platform, undefined, "platform is undefined for unknown extension");
 }
 
 // ============================================================
@@ -171,11 +155,7 @@ game (
 
   const entries = parseDAT(dat, "Game Boy Advance");
   assertEqual(entries.length, 1, "1 entry returned");
-  assertEqual(
-    entries[0].platform,
-    "Game Boy Advance",
-    "platform set from knownPlatform param",
-  );
+  assertEqual(entries[0].platform, "Game Boy Advance", "platform set from knownPlatform param");
 }
 
 // ============================================================
@@ -205,15 +185,8 @@ game (
 
   const entries = parseDAT(dat);
   assertEqual(entries.length, 1, "only 1 entry (header not counted)");
-  assertEqual(
-    entries[0].name,
-    "Real Game (USA)",
-    "entry is from game block, not header",
-  );
-  assert(
-    entries[0].name !== "No-Intro",
-    "header name did not leak into entries",
-  );
+  assertEqual(entries[0].name, "Real Game (USA)", "entry is from game block, not header");
+  assert(entries[0].name !== "No-Intro", "header name did not leak into entries");
 }
 
 // ============================================================
@@ -238,9 +211,7 @@ console.log("\n📋 XML: Simple DAT");
     assertEqual(entries[0].sha1, "bbbb", "sha1 parsed correctly");
   } catch (e) {
     if (e instanceof ReferenceError && e.message.includes("DOMParser")) {
-      console.log(
-        "  ⚠️  XML tests skipped (DOMParser not available in this environment)",
-      );
+      console.log("  ⚠️  XML tests skipped (DOMParser not available in this environment)");
     } else {
       throw e;
     }
@@ -271,9 +242,7 @@ console.log("\n📋 XML: Multiple ROMs Per Game");
     assertEqual(entries[1].crc32, "2222", "second entry crc");
   } catch (e) {
     if (e instanceof ReferenceError && e.message.includes("DOMParser")) {
-      console.log(
-        "  ⚠️  XML tests skipped (DOMParser not available in this environment)",
-      );
+      console.log("  ⚠️  XML tests skipped (DOMParser not available in this environment)");
     } else {
       throw e;
     }
