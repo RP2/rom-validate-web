@@ -2,7 +2,10 @@ Nintendo - Nintendo DS (Encrypted).dat
 
 Source: No-Intro (https://no-intro.org/)
 Obtained manually from No-Intro.
-Version in header: 20250717-151021
+Version in header: 20261129-050709
+Retrieved: 2026-11-29 under DAT-o-MATIC Terms and Conditions
+(Data Usage License last updated 2026-09-11).
+SHA-256: 46935299bb8ed6b0323c985e19718ae3c3b3eff73ef3e6e33b8fd7539b1ba0c7
 This file is not part of the Libretro database mirror.
 
 License: No-Intro Data Usage License

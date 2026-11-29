@@ -8,7 +8,7 @@ RomVerify does not claim ownership of any DAT data.
 - **Redump** publishes DAT files for optical discs: http://redump.org/
 - **Libretro database** provides the DAT mirror that RomVerify downloads at runtime. The repository is licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0): https://github.com/libretro/libretro-database
 
-The bundled file `public/dats/Nintendo - Nintendo DS (Encrypted).dat` is No-Intro data obtained manually from No-Intro. It is included because the Libretro mirror does not publish the encrypted Nintendo DS DAT. The file reports version `20250717-151021` in its header and retains the contributor list.
+The bundled file `public/dats/Nintendo - Nintendo DS (Encrypted).dat` is No-Intro data obtained manually from No-Intro on 2026-11-29. It is included because the Libretro mirror does not publish the encrypted Nintendo DS DAT. The file reports version `20261129-050709` in its header, retains the contributor list, and includes the DAT-o-MATIC terms link.
 
 No-Intro's Data Usage License permits free use, copying, modification, and distribution, including commercial use, without attribution: https://datomatic.no-intro.org/terms.html#Data (last updated 2026-09-11). Attribution is provided here for provenance. The license covers rights that No-Intro controls. Game names and trademarks remain with their owners.
 
