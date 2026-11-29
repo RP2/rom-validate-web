@@ -81,14 +81,14 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${SITE_NAME} — ${SITE_TAGLINE}`} />
+    <meta property="og:image:alt" content={`${SITE_NAME}. ${SITE_TAGLINE}`} />
     <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
-    <meta name="twitter:image:alt" content={`${SITE_NAME} — ${SITE_TAGLINE}`} />
+    <meta name="twitter:image:alt" content={`${SITE_NAME}. ${SITE_TAGLINE}`} />
     <meta
       name="theme-color"
       content="#F7F4EE"
@@ -119,9 +119,7 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
       <div
         class="text-muted-foreground container mx-auto flex max-w-4xl flex-col gap-2 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between"
       >
-        <p>
-          {SITE_NAME} — private ROM hash checking in your browser.
-        </p>
+        <p>{SITE_NAME}. Private ROM hash checking in your browser.</p>
         <nav class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Footer">
           <a class="hover:text-foreground" href="/">Home</a>
           <a class="hover:text-foreground" href="/about/">How it works</a>

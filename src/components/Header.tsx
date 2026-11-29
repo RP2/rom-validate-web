@@ -271,16 +271,16 @@ export default function Header() {
         {/* Center - Navigation */}
         <nav className="absolute left-1/2 hidden -translate-x-1/2 transform items-center space-x-6 md:flex">
           <button
-            onClick={() => handleScrollTo("features")}
-            className="text-muted-foreground hover:text-foreground cursor-pointer text-sm font-medium transition-colors"
-          >
-            Features
-          </button>
-          <button
             onClick={() => handleScrollTo("upload")}
             className="text-muted-foreground hover:text-foreground cursor-pointer text-sm font-medium transition-colors"
           >
-            Upload
+            Verify
+          </button>
+          <button
+            onClick={() => handleScrollTo("faq")}
+            className="text-muted-foreground hover:text-foreground cursor-pointer text-sm font-medium transition-colors"
+          >
+            FAQ
           </button>
           <a
             href="/about/"
@@ -384,16 +384,16 @@ export default function Header() {
                 <Button
                   variant="ghost"
                   className="justify-start"
-                  onClick={() => handleScrollTo("features")}
+                  onClick={() => handleScrollTo("upload")}
                 >
-                  Features
+                  Verify
                 </Button>
                 <Button
                   variant="ghost"
                   className="justify-start"
-                  onClick={() => handleScrollTo("upload")}
+                  onClick={() => handleScrollTo("faq")}
                 >
-                  Upload
+                  FAQ
                 </Button>
                 <Button
                   variant="ghost"
