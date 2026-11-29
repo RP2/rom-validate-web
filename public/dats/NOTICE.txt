@@ -5,8 +5,13 @@ Obtained manually from No-Intro.
 Version in header: 20250717-151021
 This file is not part of the Libretro database mirror.
 
-No license is claimed for this file.
-Follow the No-Intro terms if you reuse it.
+License: No-Intro Data Usage License
+https://datomatic.no-intro.org/terms.html#Data
+
+The license permits free use, copying, modification, and distribution,
+including commercial use, without attribution. Attribution is provided
+here for provenance. The license covers rights that No-Intro controls.
+Game names and trademarks remain with their owners.
 
 This DAT file is not covered by the MIT license for the RomVerify source code.
 The contributor list remains in the DAT header.
