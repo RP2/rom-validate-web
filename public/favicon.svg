@@ -1,10 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#22d3ee"/>
-      <stop offset="1" stop-color="#34d399"/>
-    </linearGradient>
-  </defs>
-  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#brand)"/>
-  <text x="64" y="84" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="52" font-weight="800" text-anchor="middle" fill="#0b0f14">RV</text>
+  <style>
+    .bg { fill: #a44c1d; }
+    .fg { fill: #f7f4ee; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #e28d4f; }
+      .fg { fill: #120f0c; }
+    }
+  </style>
+  <rect class="bg" x="6" y="6" width="116" height="116" rx="28"/>
+  <text class="fg" x="64" y="84" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="52" font-weight="800" text-anchor="middle">RV</text>
 </svg>

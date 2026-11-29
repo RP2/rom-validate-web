@@ -89,7 +89,16 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={`${SITE_NAME} — ${SITE_TAGLINE}`} />
-    <meta name="theme-color" content="#0b0f14" />
+    <meta
+      name="theme-color"
+      content="#F7F4EE"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#120F0C"
+      media="(prefers-color-scheme: dark)"
+    />
 
     {
       jsonLd && (
