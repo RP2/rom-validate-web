@@ -64,7 +64,7 @@ Open issues or PRs on [GitHub](https://github.com/RP2/rom-validate-web).
 
 The source code is [MIT](LICENSE).
 
-DAT files are not covered by the MIT license. They come from No-Intro and Redump through the Libretro database and remain subject to their terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
+DAT files are not covered by the MIT license. They come from No-Intro and Redump through the Libretro database and remain subject to their terms. The encrypted Nintendo DS DAT is bundled from No-Intro because the Libretro mirror does not include it. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Related
 
