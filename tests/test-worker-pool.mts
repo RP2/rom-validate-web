@@ -29,7 +29,6 @@ class SimulatedPool {
   private availableWorkers: number[] = [];
   private activeTasks = new Map<string, number>(); // fileId -> workerId
   private queue: string[] = [];
-  private nextId = 0;
 
   constructor(workerCount: number) {
     for (let i = 0; i < workerCount; i++) {

@@ -58,81 +58,95 @@ export default function DATSettings() {
   };
 
   const handleBrowseDAT = async (platform: string, source: string) => {
+    const newWindow = window.open("", "_blank");
     try {
       const rawContent = await getRawDATContent(platform, source);
 
       if (rawContent) {
-        const newWindow = window.open("", "_blank");
-        if (newWindow) {
-          const htmlContent = `<!DOCTYPE html>
+        const escapeHtml = (value: string) =>
+          value
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+        const htmlContent = `<!DOCTYPE html>
 <html>
 <head>
-  <title>DAT Browser - ${platform} (${source})</title>
+  <title>DAT Browser - ${escapeHtml(platform)} (${escapeHtml(source)})</title>
   <style>
-    body { 
-      font-family: 'Courier New', monospace; 
-      background: #1e1e1e; 
-      color: #d4d4d4; 
-      margin: 20px; 
+    body {
+      font-family: 'Courier New', monospace;
+      background: #1c1917;
+      color: #eeebe5;
+      margin: 20px;
       line-height: 1.4;
     }
-    .header { 
-      background: #2d2d30; 
-      padding: 15px; 
-      border-radius: 5px; 
+    .header {
+      background: #26221f;
+      padding: 15px;
+      border-radius: 5px;
       margin-bottom: 20px;
-      border-left: 4px solid #007acc;
+      border-left: 4px solid #e28d4f;
     }
-    .content { 
-      white-space: pre-wrap; 
+    .content {
+      white-space: pre-wrap;
       font-size: 12px;
-      background: #252526;
+      background: #26221f;
       padding: 15px;
       border-radius: 5px;
       overflow-x: auto;
     }
     .tip {
-      background: #3c3c3c;
-      color: #cccccc;
+      background: #2f2a26;
+      color: #aaa39d;
       padding: 10px;
       border-radius: 5px;
       margin-bottom: 15px;
       font-size: 11px;
-      border-left: 3px solid #007acc;
+      border-left: 3px solid #e28d4f;
     }
     @media (prefers-color-scheme: light) {
-      body { background: #ffffff; color: #333333; }
-      .header { background: #f3f3f3; color: #333333; border-left-color: #007acc; }
-      .content { background: #f8f8f8; color: #333333; }
-      .tip { background: #f0f0f0; color: #666666; border-left-color: #007acc; }
+      body { background: #f7f4ee; color: #1f1915; }
+      .header { background: #f0ece5; color: #1f1915; border-left-color: #a44c1d; }
+      .content { background: #f0ece5; color: #1f1915; }
+      .tip { background: #e8e2d9; color: #69625a; border-left-color: #a44c1d; }
     }
   </style>
 </head>
 <body>
   <div class="header">
     <h2>DAT File Browser</h2>
-    <p><strong>Platform:</strong> ${platform}</p>
-    <p><strong>Source:</strong> ${source}</p>
-    <p><strong>Generated:</strong> ${new Date().toLocaleString()}</p>
+    <p><strong>Platform:</strong> ${escapeHtml(platform)}</p>
+    <p><strong>Source:</strong> ${escapeHtml(source)}</p>
+    <p><strong>Generated:</strong> ${escapeHtml(new Date().toLocaleString())}</p>
   </div>
   <div class="tip">
-    💡 <strong>Tip:</strong> Use Ctrl+F (or Cmd+F on Mac) to search for specific ROMs in this DAT file.
+    <strong>Tip:</strong> Use Ctrl+F (or Cmd+F on Mac) to search for specific ROMs in this DAT file.
   </div>
-  <div class="content">${rawContent.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+  <div class="content">${escapeHtml(rawContent)}</div>
 </body>
 </html>`;
 
-          newWindow.document.write(htmlContent);
-          newWindow.document.close();
+        const url = URL.createObjectURL(
+          new Blob([htmlContent], { type: "text/html" }),
+        );
+        if (newWindow) {
+          newWindow.opener = null;
+          newWindow.location.href = url;
         } else {
           toast.warning(
             "Failed to open new window. Please check your popup blocker settings.",
           );
         }
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
       } else {
+        newWindow?.close();
         toast.error("Failed to load DAT content");
       }
     } catch (error) {
+      newWindow?.close();
       console.error("Failed to browse DAT:", error);
       toast.error("Failed to browse DAT");
     }

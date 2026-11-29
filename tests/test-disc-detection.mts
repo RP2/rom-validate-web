@@ -10,16 +10,6 @@ import {
 let passed = 0;
 let failed = 0;
 
-function assert(condition: boolean, name: string) {
-  if (condition) {
-    console.log(`  ✅ ${name}`);
-    passed++;
-  } else {
-    console.error(`  ❌ ${name}`);
-    failed++;
-  }
-}
-
 function assertEqual(actual: unknown, expected: unknown, name: string) {
   if (JSON.stringify(actual) === JSON.stringify(expected)) {
     console.log(`  ✅ ${name}`);

@@ -143,7 +143,7 @@ class MockFetcher {
     return this.attempts;
   }
 
-  async fetch(url: string): Promise<{ ok: boolean; status: number }> {
+  async fetch(_url: string): Promise<{ ok: boolean; status: number }> {
     this.attempts++;
     if (this.attempts <= this.failUntil) {
       return { ok: false, status: 500 };
@@ -201,7 +201,7 @@ assertEqual(fetcher2.attemptCount, 2, "2 attempts (1 fail + 1 success)");
 
 // Test: 404 should NOT retry (not a server error)
 class NotFoundFetcher extends MockFetcher {
-  async fetch(url: string): Promise<{ ok: boolean; status: number }> {
+  async fetch(_url: string): Promise<{ ok: boolean; status: number }> {
     this.attempts++;
     return { ok: false, status: 404 };
   }

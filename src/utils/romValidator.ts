@@ -17,7 +17,6 @@ import { detectDiscPlatform, getPlatformPriority } from "./discDetector";
 // Web Worker singleton for hash calculation
 let hashWorker: Worker | null = null;
 let workerMessageId = 0;
-let currentWorkerCount = 0;
 const pendingOperations = new Map<
   string,
   {
@@ -147,7 +146,7 @@ export async function calculateFileHashes(
   parallelWorkers?: number,
 ): Promise<{ md5: string; sha1: string; crc32: string }> {
   if (parallelWorkers && parallelWorkers > 1) {
-    return calculateFileHashesParallel(file, onProgress, parallelWorkers);
+    return calculateFileHashesParallel(file, onProgress);
   }
 
   const worker = getHashWorker();
@@ -171,7 +170,6 @@ export async function calculateFileHashes(
 async function calculateFileHashesParallel(
   file: File,
   onProgress?: (progress: number) => void,
-  parallelWorkers?: number,
 ): Promise<{ md5: string; sha1: string; crc32: string }> {
   try {
     const result: PooledHashResult = await hashFileWithPool(file, onProgress);

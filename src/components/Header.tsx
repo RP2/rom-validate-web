@@ -6,27 +6,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { toast } from "sonner";
 import ValidationSettings from "./ValidationSettings";
 import DATSettings from "./DATSettings";
 
-import { Moon, Sun, Menu, Github, Settings } from "lucide-react";
+import { Moon, Sun, Menu, Settings } from "lucide-react";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -34,10 +22,6 @@ export default function Header() {
   const [settingsDialogOpen, setSettingsDialogOpen] = React.useState(false);
   const [datSettingsDialogOpen, setDatSettingsDialogOpen] =
     React.useState(false);
-  const [cachedDATs, setCachedDATs] = React.useState<
-    Array<{ platform: string; source: string; entryCount: number }>
-  >([]);
-  const [clearCacheDialogOpen, setClearCacheDialogOpen] = React.useState(false);
 
   const toggleTheme = () => {
     const html = document.documentElement;
@@ -76,177 +60,8 @@ export default function Header() {
     setMobileMenuOpen(false);
   };
 
-  const handleClearCache = async () => {
-    try {
-      const { clearDATCache } = await import("@/utils/datLoader");
-      await clearDATCache();
-
-      toast.success("DAT cache cleared successfully!");
-
-      handleLoadCachedDATs();
-      setClearCacheDialogOpen(false);
-      setDevToolsOpen(false);
-    } catch (error) {
-      console.error("Failed to clear cache:", error);
-      toast.error("Failed to clear cache");
-    }
-  };
-
-  const handleShowCacheStatus = async () => {
-    try {
-      const { getCacheStatus } = await import("@/utils/datLoader");
-      const status = await getCacheStatus();
-
-      toast.info("Cache Status", {
-        description: (
-          <div className="text-left">
-            <p>Bundled: {status.bundled} DATs</p>
-            <p>Memory: {status.memory} DATs</p>
-            <p>Cached: {status.persistent} DATs</p>
-            <p>Cache Size: {status.totalSize}</p>
-          </div>
-        ),
-        duration: 8000,
-      });
-
-      setDevToolsOpen(false);
-    } catch (error) {
-      console.error("Failed to get cache status:", error);
-      toast.error("Failed to get cache status");
-    }
-  };
-
-  const handleLoadCachedDATs = async () => {
-    try {
-      const { getCachedDATs } = await import("@/utils/datLoader");
-      const dats = await getCachedDATs();
-      console.log("Loaded cached DATs:", dats);
-      setCachedDATs(dats);
-    } catch (error) {
-      console.error("Failed to load cached DATs:", error);
-      setCachedDATs([]);
-    }
-  };
-
-  const handleBrowseDAT = async (platform: string, source: string) => {
-    try {
-      const { getRawDATContent } = await import("@/utils/datLoader");
-      const rawContent = await getRawDATContent(platform, source);
-
-      if (rawContent) {
-        const newWindow = window.open("", "_blank");
-        if (newWindow) {
-          const htmlContent = `<!DOCTYPE html>
-<html>
-<head>
-  <title>DAT Browser - ${platform} (${source})</title>
-  <style>
-    body { 
-      font-family: 'Courier New', monospace; 
-      background: #1e1e1e; 
-      color: #d4d4d4; 
-      margin: 20px; 
-      line-height: 1.4;
-    }
-    .header { 
-      background: #2d2d30; 
-      padding: 15px; 
-      border-radius: 5px; 
-      margin-bottom: 20px;
-      border-left: 4px solid #007acc;
-    }
-    .content { 
-      white-space: pre-wrap; 
-      font-size: 12px;
-      background: #252526;
-      padding: 15px;
-      border-radius: 5px;
-      overflow-x: auto;
-    }
-    .tip {
-      background: #3c3c3c;
-      color: #cccccc;
-      padding: 10px;
-      border-radius: 5px;
-      margin-bottom: 15px;
-      font-size: 11px;
-      border-left: 3px solid #007acc;
-    }
-    @media (prefers-color-scheme: light) {
-      body { background: #ffffff; color: #333333; }
-      .header { background: #f3f3f3; color: #333333; border-left-color: #007acc; }
-      .content { background: #f8f8f8; color: #333333; }
-      .tip { background: #f0f0f0; color: #666666; border-left-color: #007acc; }
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <h2>DAT File Browser</h2>
-    <p><strong>Platform:</strong> ${platform}</p>
-    <p><strong>Source:</strong> ${source}</p>
-    <p><strong>Generated:</strong> ${new Date().toLocaleString()}</p>
-  </div>
-  <div class="tip">
-    💡 <strong>Tip:</strong> Use Ctrl+F (or Cmd+F on Mac) to search for specific ROMs in this DAT file.
-  </div>
-  <div class="content">${rawContent.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
-</body>
-</html>`;
-
-          newWindow.document.write(htmlContent);
-          newWindow.document.close();
-        } else {
-          toast.warning(
-            "Failed to open new window. Please check your popup blocker settings.",
-          );
-        }
-      } else {
-        toast.error("Failed to load DAT content");
-      }
-
-      setDevToolsOpen(false);
-    } catch (error) {
-      console.error("Failed to browse DAT:", error);
-      toast.error("Failed to browse DAT");
-    }
-  };
-
-  const handleUploadCustomDAT = () => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".dat,.xml";
-    input.onchange = async (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (file) {
-        try {
-          const { uploadCustomDAT } = await import("@/utils/datLoader");
-          const result = await uploadCustomDAT(file);
-
-          if (result.success) {
-            toast.success("Custom DAT uploaded successfully!", {
-              description: `Platform: ${result.platform}\nEntries: ${result.entryCount}`,
-              duration: 5000,
-            });
-            handleLoadCachedDATs();
-          } else {
-            toast.error(`Failed to upload DAT: ${result.error}`);
-          }
-        } catch (error) {
-          console.error("Failed to upload custom DAT:", error);
-          toast.error("Failed to upload custom DAT");
-        }
-      }
-    };
-    input.click();
-    setDevToolsOpen(false);
-  };
-
   const handleDevToolsOpenChange = (open: boolean) => {
     setDevToolsOpen(open);
-    if (open) {
-      handleLoadCachedDATs();
-    }
   };
 
   return (
@@ -309,7 +124,14 @@ export default function Header() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Github className="h-4 w-4" />
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+              </svg>
               <span className="sr-only">View on GitHub</span>
             </a>
           </Button>

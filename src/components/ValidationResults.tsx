@@ -9,7 +9,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Progress } from "@/components/ui/progress";
 import {
   Dialog,
   DialogContent,
@@ -290,14 +289,8 @@ export default function ValidationResults() {
       });
     } catch (err) {
       console.error("Failed to copy to clipboard:", err);
-      const textArea = document.createElement("textarea");
-      textArea.value = text;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textArea);
-      toast.success("Copied to clipboard", {
-        description: text.length > 50 ? `${text.substring(0, 50)}...` : text,
+      toast.error("Could not copy to clipboard", {
+        description: "Select the hash and copy it manually.",
       });
     }
   };

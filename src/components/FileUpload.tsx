@@ -14,12 +14,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import {
   AlertCircle,
-  CheckCircle,
   File,
   Upload,
   X,
@@ -412,7 +410,7 @@ export default function FileUpload() {
 
       const results = await validateROMs(
         fileList,
-        (current, total, currentFileName, stage, fileProgress = 0) => {
+        (current, _total, _currentFileName, stage, fileProgress = 0) => {
           // Only update the specific file being reported.
           // In parallel mode, files complete out of order, so we must NOT
           // infer completion of other files from index ordering.
