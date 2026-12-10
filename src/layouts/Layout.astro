@@ -35,16 +35,6 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
 <html lang="en" class="h-full">
   <head>
     <meta charset="UTF-8" />
-    <style is:inline>
-      html {
-        background-color: #f7f4ee;
-        color-scheme: light;
-      }
-      html.dark {
-        background-color: #120f0c;
-        color-scheme: dark;
-      }
-    </style>
     <script is:inline>
       (() => {
         const root = document.documentElement;
@@ -75,6 +65,24 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
         }
       })();
     </script>
+    <style is:inline>
+      html {
+        background-color: #f7f4ee;
+        color-scheme: light;
+      }
+      html.dark {
+        background-color: #120f0c;
+        color-scheme: dark;
+      }
+      body {
+        background-color: #f7f4ee;
+        color: #1f1915;
+      }
+      html.dark body {
+        background-color: #120f0c;
+        color: #eeebe5;
+      }
+    </style>
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
