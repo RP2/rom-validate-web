@@ -1,6 +1,10 @@
 # RomVerify
 
+[![CI](https://github.com/RP2/rom-validate-web/actions/workflows/ci.yml/badge.svg)](https://github.com/RP2/rom-validate-web/actions/workflows/ci.yml)
+
 RomVerify (formerly Auto ROM Validator) validates ROM files against No-Intro and Redump databases directly in your browser.
+
+**Use it online:** <https://arv.rileyperalta.com/>
 
 ## Features
 
