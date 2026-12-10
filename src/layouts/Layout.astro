@@ -32,33 +32,50 @@ const imageUrl = new URL(image, site);
 const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
 ---
 
-<script is:inline>
-  const getThemePreference = () => {
-    if (typeof localStorage !== "undefined" && localStorage.getItem("theme")) {
-      return localStorage.getItem("theme");
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  };
-  const isDark = getThemePreference() === "dark";
-  document.documentElement.classList[isDark ? "add" : "remove"]("dark");
-
-  if (typeof localStorage !== "undefined") {
-    const observer = new MutationObserver(() => {
-      const isDark = document.documentElement.classList.contains("dark");
-      localStorage.setItem("theme", isDark ? "dark" : "light");
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-  }
-</script>
-
-<html lang="en" class="dark h-full">
+<html lang="en" class="h-full">
   <head>
     <meta charset="UTF-8" />
+    <style is:inline>
+      html {
+        background-color: #f7f4ee;
+        color-scheme: light;
+      }
+      html.dark {
+        background-color: #120f0c;
+        color-scheme: dark;
+      }
+    </style>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        let isDark = prefersDark;
+
+        try {
+          const stored = localStorage.getItem("theme");
+          if (stored) isDark = stored === "dark";
+        } catch {
+          // Storage can be unavailable in private or restricted contexts.
+        }
+
+        root.classList.toggle("dark", isDark);
+
+        try {
+          new MutationObserver(() => {
+            const dark = root.classList.contains("dark");
+            localStorage.setItem("theme", dark ? "dark" : "light");
+          }).observe(root, {
+            attributes: true,
+            attributeFilter: ["class"],
+          });
+        } catch {
+          // Theme switching still works without persistence.
+        }
+      })();
+    </script>
+    <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="application-name" content={SITE_NAME} />
