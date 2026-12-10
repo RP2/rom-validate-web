@@ -4,7 +4,11 @@ import { SITE_NAME } from "@/consts";
 
 const description =
   "How RomVerify handles ROM files, DAT files, browser storage, and hosting data.";
-const updated = "2026-11-29";
+const updated = "2026-12-10";
+const updatedLabel = new Date(`${updated}T00:00:00`).toLocaleDateString(
+  "en-US",
+  { year: "numeric", month: "long", day: "numeric" },
+);
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -32,7 +36,7 @@ const structuredData = {
           Privacy policy
         </h1>
         <p class="text-muted-foreground text-sm">
-          Last updated <time datetime={updated}>November 29, 2026</time>
+          Last updated <time datetime={updated}>{updatedLabel}</time>
         </p>
       </header>
 
@@ -55,8 +59,9 @@ const structuredData = {
           </p>
           <p>
             You can clear the DAT cache from DAT Settings. You can clear all
-            site data from your browser settings. RomVerify does not keep an
-            account or a server-side profile.
+            site data from your browser settings. RomVerify collects no
+            personal information, so there is no account or server-side data
+            to access, export, or delete.
           </p>
         </div>
       </section>

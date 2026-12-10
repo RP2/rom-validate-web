@@ -5,6 +5,10 @@ import { SITE_NAME } from "@/consts";
 const description =
   "Legal notice for RomVerify: affiliation, acceptable use, DAT attribution, warranty, and license.";
 const updated = "2026-11-29";
+const updatedLabel = new Date(`${updated}T00:00:00`).toLocaleDateString(
+  "en-US",
+  { year: "numeric", month: "long", day: "numeric" },
+);
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -32,7 +36,7 @@ const structuredData = {
           Legal notice
         </h1>
         <p class="text-muted-foreground text-sm">
-          Last updated <time datetime={updated}>November 29, 2026</time>
+          Last updated <time datetime={updated}>{updatedLabel}</time>
         </p>
       </header>
 
