@@ -6,16 +6,16 @@
  * it does not handle app data.
  */
 
-const CANONICAL_HOST = 'arv.rileyperalta.com';
-const PAGES_DEV_SUFFIX = '.pages.dev';
+const CANONICAL_HOST = "arv.rileyperalta.com";
+const PAGES_DEV_SUFFIX = ".pages.dev";
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
 
   if (url.hostname.endsWith(PAGES_DEV_SUFFIX)) {
-    url.protocol = 'https:';
+    url.protocol = "https:";
     url.hostname = CANONICAL_HOST;
-    url.port = '';
+    url.port = "";
     return Response.redirect(url.toString(), 301);
   }
 

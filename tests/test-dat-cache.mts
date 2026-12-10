@@ -113,7 +113,8 @@ const legacyData = new Map<string, string>();
   {},
   {
     get(_target, prop) {
-      if (prop === "getItem") return (key: string) => legacyData.get(key) ?? null;
+      if (prop === "getItem")
+        return (key: string) => legacyData.get(key) ?? null;
       if (prop === "setItem")
         return (key: string, value: string) => legacyData.set(key, value);
       if (prop === "removeItem") return (key: string) => legacyData.delete(key);
@@ -162,16 +163,23 @@ function check(condition: boolean, name: string) {
 // A. Fresh load fetches and writes IndexedDB.
 {
   const loader = await import(`${base}?run=a`);
-  const entries = await loader.loadBundledDAT("Nintendo DS Encrypted (Bundled)");
+  const entries = await loader.loadBundledDAT(
+    "Nintendo DS Encrypted (Bundled)",
+  );
   check(entries.length === 1, "bundled load parses CMP entries");
   check(fetchCount === 1, "bundled load fetched once");
-  check(stores.get("dat-cache")?.size === 1, "bundled load wrote one IDB record");
+  check(
+    stores.get("dat-cache")?.size === 1,
+    "bundled load wrote one IDB record",
+  );
 }
 
 // B. New module instance reads the same record without fetching.
 {
   const loader = await import(`${base}?run=b`);
-  const entries = await loader.loadBundledDAT("Nintendo DS Encrypted (Bundled)");
+  const entries = await loader.loadBundledDAT(
+    "Nintendo DS Encrypted (Bundled)",
+  );
   check(entries.length === 1, "second module reads persisted entries");
   check(fetchCount === 1, "second module did not refetch");
   const listed = await loader.getCachedDATs();
@@ -205,7 +213,9 @@ function check(condition: boolean, name: string) {
 
   const listed = await loader.getCachedDATs();
   check(
-    listed.some((d: any) => d.source === "libretro" && d.platform === "Game Boy"),
+    listed.some(
+      (d: any) => d.source === "libretro" && d.platform === "Game Boy",
+    ),
     "cache listing shows migrated entry",
   );
 }

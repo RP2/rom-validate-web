@@ -79,9 +79,8 @@ export default function ValidationProgress({
   );
   const processingCount = useMemo(
     () =>
-      files.filter(
-        (f) => f.status === "hashing" || f.status === "validating",
-      ).length,
+      files.filter((f) => f.status === "hashing" || f.status === "validating")
+        .length,
     [files],
   );
   const pendingCount = useMemo(

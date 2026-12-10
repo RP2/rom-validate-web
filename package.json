@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test:config": "tsx tests/test-config.mts",
     "test:dat-urls": "tsx tests/test-dat-urls.mts",
     "test:validation": "tsx tests/test-validation-logic.mts",
