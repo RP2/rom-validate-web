@@ -21,8 +21,9 @@
     "test:dat-cache": "tsx tests/test-dat-cache.mts",
     "test:validate-rom": "tsx tests/test-validate-rom.mts",
     "test:parser": "tsx tests/test-parser.mts",
+    "test:hash-calculators": "tsx tests/test-hash-calculators.mts",
     "test:disc-detection": "tsx tests/test-disc-detection.mts",
-    "test": "npm run test:config && npm run test:validation && npm run test:validate-rom && npm run test:parser && npm run test:disc-detection && npm run test:worker-pool && npm run test:dat-loader && npm run test:dat-cache"
+    "test": "npm run test:config && npm run test:validation && npm run test:validate-rom && npm run test:parser && npm run test:hash-calculators && npm run test:disc-detection && npm run test:worker-pool && npm run test:dat-loader && npm run test:dat-cache"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
