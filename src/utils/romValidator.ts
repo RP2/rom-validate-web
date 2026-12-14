@@ -1042,93 +1042,80 @@ async function processFilesParallel(
     fileIndexMap.set(validFiles[i], i);
   }
 
-  // Process small files in parallel batches
+  // Process small files in parallel; the worker pool queues tasks, so submit
+  // all files at once instead of waiting for each batch to finish.
   if (smallFiles.length > 0) {
-    const batchSize = Math.min(smallFiles.length, workerCount);
-    let processedCount = 0;
+    const smallPromises = smallFiles.map((file) => {
+      const globalIndex = fileIndexMap.get(file)!;
 
-    while (processedCount < smallFiles.length) {
-      if (abortSignal?.aborted) break;
+      return (async () => {
+        onProgress?.(
+          globalIndex + 1,
+          validFiles.length,
+          file.name,
+          "hashing",
+          0,
+        );
 
-      const batchEnd = Math.min(processedCount + batchSize, smallFiles.length);
-
-      const batchPromises = [];
-      for (let b = processedCount; b < batchEnd; b++) {
-        const file = smallFiles[b];
-        const globalIndex = fileIndexMap.get(file)!;
-
-        batchPromises.push(
-          (async () => {
-            onProgress?.(
-              globalIndex + 1,
-              validFiles.length,
-              file.name,
-              "hashing",
-              0,
-            );
-
-            try {
-              const hashes = await calculateFileHashes(
-                file,
-                (hashProgress) => {
-                  onProgress?.(
-                    globalIndex + 1,
-                    validFiles.length,
-                    file.name,
-                    "hashing",
-                    hashProgress,
-                  );
-                },
-                workerCount,
-              );
-
+        try {
+          const hashes = await calculateFileHashes(
+            file,
+            (hashProgress) => {
               onProgress?.(
                 globalIndex + 1,
                 validFiles.length,
                 file.name,
-                "loading-dats",
-                100,
+                "hashing",
+                hashProgress,
               );
+            },
+            workerCount,
+          );
 
-              const result = await processSingleFileValidation(
-                file,
-                hashes,
-                onProgress,
-                globalIndex,
-                validFiles.length,
-                forcePlatform,
-                datCache,
-                datSourceCache,
-              );
-              return result;
-            } catch (error) {
-              if (abortSignal?.aborted) throw error;
-              // Per-file error: record a failure result and continue
-              console.error(`Error processing ${file.name}:`, error);
-              const isOutOfMemory = isOutOfMemoryError(error);
+          onProgress?.(
+            globalIndex + 1,
+            validFiles.length,
+            file.name,
+            "loading-dats",
+            100,
+          );
 
-              return {
-                filename: file.name,
-                originalName: file.name,
-                status: "unknown" as const,
-                size: file.size,
-                hashes: { md5: "", sha1: "", crc32: "" },
-                issues: [
-                  isOutOfMemory
-                    ? "Out of memory — file too large to process. Try processing large files individually."
-                    : `Processing error: ${error instanceof Error ? error.message : String(error)}`,
-                ],
-                file,
-              };
-            }
-          })(),
-        );
-      }
+          const result = await processSingleFileValidation(
+            file,
+            hashes,
+            onProgress,
+            globalIndex,
+            validFiles.length,
+            forcePlatform,
+            datCache,
+            datSourceCache,
+          );
+          return result;
+        } catch (error) {
+          if (abortSignal?.aborted) throw error;
+          // Per-file error: record a failure result and continue
+          console.error(`Error processing ${file.name}:`, error);
+          const isOutOfMemory = isOutOfMemoryError(error);
 
-      const batchResults = await Promise.all(batchPromises);
-      results.push(...batchResults);
-      processedCount += batchSize;
-    }
+          return {
+            filename: file.name,
+            originalName: file.name,
+            status: "unknown" as const,
+            size: file.size,
+            hashes: { md5: "", sha1: "", crc32: "" },
+            issues: [
+              isOutOfMemory
+                ? "Out of memory — file too large to process. Try processing large files individually."
+                : `Processing error: ${error instanceof Error ? error.message : String(error)}`,
+            ],
+            file,
+          };
+        }
+      })();
+    });
+
+    const smallResults = await Promise.all(smallPromises);
+    results.push(...smallResults);
   }
 
   // Process large files sequentially to avoid memory pressure

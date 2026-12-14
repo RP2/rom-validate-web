@@ -342,30 +342,48 @@ class Sha1Calculator {
     let d = s[3];
     let e = s[4];
 
-    for (let i = 0; i < 80; i++) {
-      let f: number;
-      let k: number;
-
-      if (i < 20) {
-        f = (b & c) | (~b & d);
-        k = 0x5a827999;
-      } else if (i < 40) {
-        f = b ^ c ^ d;
-        k = 0x6ed9eba1;
-      } else if (i < 60) {
-        f = (b & c) | (b & d) | (c & d);
-        k = 0x8f1bbcdc;
-      } else {
-        f = b ^ c ^ d;
-        k = 0xca62c1d6;
-      }
-
-      const temp = ((a << 5) | (a >>> 27)) + f + e + k + w[i];
+    // Rounds 1-20
+    for (let i = 0; i < 20; i++) {
+      const f = (b & c) | (~b & d);
+      const t = (((a << 5) | (a >>> 27)) + f + e + 0x5a827999 + w[i]) >>> 0;
       e = d;
       d = c;
-      c = (b << 30) | (b >>> 2);
+      c = ((b << 30) | (b >>> 2)) >>> 0;
       b = a;
-      a = temp >>> 0;
+      a = t;
+    }
+
+    // Rounds 21-40
+    for (let i = 20; i < 40; i++) {
+      const f = b ^ c ^ d;
+      const t = (((a << 5) | (a >>> 27)) + f + e + 0x6ed9eba1 + w[i]) >>> 0;
+      e = d;
+      d = c;
+      c = ((b << 30) | (b >>> 2)) >>> 0;
+      b = a;
+      a = t;
+    }
+
+    // Rounds 41-60
+    for (let i = 40; i < 60; i++) {
+      const f = (b & c) | (b & d) | (c & d);
+      const t = (((a << 5) | (a >>> 27)) + f + e + 0x8f1bbcdc + w[i]) >>> 0;
+      e = d;
+      d = c;
+      c = ((b << 30) | (b >>> 2)) >>> 0;
+      b = a;
+      a = t;
+    }
+
+    // Rounds 61-80
+    for (let i = 60; i < 80; i++) {
+      const f = b ^ c ^ d;
+      const t = (((a << 5) | (a >>> 27)) + f + e + 0xca62c1d6 + w[i]) >>> 0;
+      e = d;
+      d = c;
+      c = ((b << 30) | (b >>> 2)) >>> 0;
+      b = a;
+      a = t;
     }
 
     s[0] = (s[0] + a) >>> 0;

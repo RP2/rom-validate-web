@@ -75,6 +75,7 @@ async function hashFile(file: File, fileId: string): Promise<void> {
     for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
       // Check for cancellation
       if (!activeOperations.get(fileId)) {
+        pending?.catch(() => {});
         return;
       }
 
