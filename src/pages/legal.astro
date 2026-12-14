@@ -4,7 +4,7 @@ import { SITE_NAME } from "@/consts";
 
 const description =
   "Legal notice for RomVerify: affiliation, acceptable use, DAT attribution, warranty, and license.";
-const updated = "2026-11-29";
+const updated = "2026-12-14";
 const updatedLabel = new Date(`${updated}T00:00:00`).toLocaleDateString(
   "en-US",
   { year: "numeric", month: "long", day: "numeric" },
@@ -72,8 +72,9 @@ const structuredData = {
         <div class="text-muted-foreground space-y-4">
           <p>
             No-Intro and Redump publish the DAT data. RomVerify downloads DAT
-            files from the Libretro database mirror. The Libretro database
-            repository is licensed under CC BY-SA 4.0.
+            files from the Libretro database mirror, with jsDelivr as a fallback
+            CDN. The Libretro database repository is licensed under CC BY-SA
+            4.0.
           </p>
           <p>
             The bundled Nintendo DS DAT is No-Intro data obtained manually from

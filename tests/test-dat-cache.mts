@@ -146,8 +146,20 @@ const legacyData = new Map<string, string>();
 
 // --- fetch shim ------------------------------------------------------------
 let fetchCount = 0;
+let fetchMode: "ok" | "notfound" | "empty" = "ok";
 (globalThis as any).fetch = async () => {
   fetchCount++;
+  if (fetchMode === "notfound") {
+    return {
+      ok: false,
+      status: 404,
+      statusText: "Not Found",
+      text: async () => "",
+    };
+  }
+  if (fetchMode === "empty") {
+    return { ok: true, status: 200, statusText: "OK", text: async () => "" };
+  }
   return { ok: true, status: 200, statusText: "OK", text: async () => CMP_DAT };
 };
 
@@ -218,6 +230,42 @@ function check(condition: boolean, name: string) {
     ),
     "cache listing shows migrated entry",
   );
+}
+
+// E. Expired cache record survives a failed refresh and is returned stale.
+{
+  const store = stores.get("dat-cache")!;
+  const key = "dat-cache-libretro-Game Boy";
+  const record = store.get(key) as Record<string, unknown>;
+  store.set(key, {
+    ...record,
+    timestamp: Date.now() - 25 * 60 * 60 * 1000,
+  });
+
+  fetchMode = "notfound";
+  const before = fetchCount;
+  const loader = await import(`${base}?run=e`);
+  const entries = await loader.loadLibretroDAT("Game Boy");
+  check(entries.length === 1, "stale libretro entry returned on failure");
+  check(fetchCount === before + 2, "primary and fallback URLs both tried");
+  check(
+    store.has(key),
+    "expired record kept after failed refresh for future fallback",
+  );
+  fetchMode = "ok";
+}
+
+// F. Empty DAT responses are rejected and not cached.
+{
+  fetchMode = "empty";
+  const loader = await import(`${base}?run=f`);
+  const entries = await loader.loadLibretroDAT("Game Boy Advance");
+  check(entries.length === 0, "empty DAT response yields no entries");
+  check(
+    !stores.get("dat-cache")!.has("dat-cache-libretro-Game Boy Advance"),
+    "empty DAT response not cached",
+  );
+  fetchMode = "ok";
 }
 
 // D. clearDATCache removes IndexedDB records and legacy keys.

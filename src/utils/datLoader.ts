@@ -17,6 +17,11 @@ export { PLATFORMS, EXTENSION_MAP };
 // Base URL for Libretro database
 const LIBRETRO_BASE_URL =
   "https://raw.githubusercontent.com/libretro/libretro-database/master";
+// Fallback CDN mirror of the same GitHub repository
+const LIBRETRO_FALLBACK_URL =
+  "https://cdn.jsdelivr.net/gh/libretro/libretro-database@master";
+
+const FETCH_TIMEOUT_MS = 10_000;
 
 // Cache for parsed DAT entries with persistent storage
 const datCache = new Map<string, DATEntry[]>();
@@ -172,10 +177,6 @@ async function putCachedRecord(data: CachedDATData): Promise<boolean> {
   return result !== null;
 }
 
-async function deleteCachedRecord(cacheKey: string): Promise<void> {
-  await withStore<undefined>("readwrite", (store) => store.delete(cacheKey));
-}
-
 // Move a legacy localStorage entry into IndexedDB. The legacy key is removed
 // only after the write succeeds, so a failed migration can be retried.
 async function migrateLegacyCache(
@@ -261,11 +262,23 @@ async function loadFromPersistentCache(
   const cached = await getCachedRecord(cacheKey);
 
   if (cached) {
+    // Keep expired records so a failed refresh can fall back to stale data.
     if (isCacheValid(cached)) return cached.entries;
-    await deleteCachedRecord(cacheKey);
   }
 
   return migrateLegacyCache(platform, source);
+}
+
+// Return entries from an expired record for offline fallback.
+async function loadStaleFromPersistentCache(
+  platform: string,
+  source: DATSource,
+): Promise<DATEntry[] | null> {
+  const cached = await getCachedRecord(getCacheKey(platform, source));
+  if (cached && cached.version === CACHE_VERSION && cached.entries.length > 0) {
+    return cached.entries;
+  }
+  return null;
 }
 
 // Save to persistent cache
@@ -331,9 +344,15 @@ export async function loadBundledDAT(platform: string): Promise<DATEntry[]> {
 
   try {
     const response = await fetch(datPath);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
     const datContent = await response.text();
 
     const entries = parseDAT(datContent, platform);
+    if (entries.length === 0) {
+      throw new Error(`Empty bundled DAT for ${platform}`);
+    }
     console.log(
       `📦 Loaded bundled DAT for ${platform}: ${entries.length} entries (fresh fetch)`,
     );
@@ -345,6 +364,12 @@ export async function loadBundledDAT(platform: string): Promise<DATEntry[]> {
     return entries;
   } catch (error) {
     console.error(`Failed to load bundled DAT file for ${platform}:`, error);
+    const stale = await loadStaleFromPersistentCache(platform, "bundled");
+    if (stale) {
+      console.warn(`📦 Using stale cached bundled DAT for ${platform}`);
+      datCache.set(memoryKey, stale);
+      return stale;
+    }
     return [];
   }
 }
@@ -357,7 +382,14 @@ async function fetchWithRetry(
 ): Promise<Response> {
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const response = await fetch(url);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+      let response: Response;
+      try {
+        response = await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timeout);
+      }
       if (response.ok) return response;
       // Only retry on server errors (5xx) or network issues, not 404s
       if (response.status >= 500 && attempt < retries) {
@@ -410,30 +442,55 @@ export async function loadLibretroDAT(platform: string): Promise<DATEntry[]> {
   const encodedPath = pathParts
     .map((part) => encodeURIComponent(part))
     .join("/");
-  const datUrl = `${LIBRETRO_BASE_URL}/${encodedPath}`;
+  const urls = [
+    `${LIBRETRO_BASE_URL}/${encodedPath}`,
+    `${LIBRETRO_FALLBACK_URL}/${encodedPath}`,
+  ];
 
-  try {
-    const response = await fetchWithRetry(datUrl);
+  let lastError: unknown;
+  for (const datUrl of urls) {
+    try {
+      const response = await fetchWithRetry(datUrl);
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const datContent = await response.text();
+      const entries = parseDAT(datContent, platform);
+      if (entries.length === 0) {
+        throw new Error(`Empty DAT for ${platform} from ${datUrl}`);
+      }
+      console.log(
+        `🌐 Downloaded Libretro DAT for ${platform}: ${entries.length} entries (fresh download)`,
+      );
+
+      // Cache in both memory and persistent storage
+      datCache.set(memoryKey, entries);
+      await saveToPersistentCache(platform, "libretro", entries);
+
+      return entries;
+    } catch (error) {
+      lastError = error;
+      console.error(
+        `Failed to load Libretro DAT file for ${platform} from ${datUrl}:`,
+        error,
+      );
     }
-
-    const datContent = await response.text();
-    const entries = parseDAT(datContent, platform);
-    console.log(
-      `🌐 Downloaded Libretro DAT for ${platform}: ${entries.length} entries (fresh download)`,
-    );
-
-    // Cache in both memory and persistent storage
-    datCache.set(memoryKey, entries);
-    await saveToPersistentCache(platform, "libretro", entries);
-
-    return entries;
-  } catch (error) {
-    console.error(`Failed to load Libretro DAT file for ${platform}:`, error);
-    return [];
   }
+
+  // All sources failed — fall back to stale cached data if available.
+  const stale = await loadStaleFromPersistentCache(platform, "libretro");
+  if (stale) {
+    console.warn(
+      `🌐 Using stale cached Libretro DAT for ${platform} after fetch failure:`,
+      lastError,
+    );
+    datCache.set(memoryKey, stale);
+    return stale;
+  }
+
+  return [];
 }
 
 // Share one in-flight load per platform so parallel files do not refetch.

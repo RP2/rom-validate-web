@@ -4,7 +4,7 @@ import { SITE_NAME } from "@/consts";
 
 const description =
   "How RomVerify handles ROM files, DAT files, browser storage, and hosting data.";
-const updated = "2026-12-10";
+const updated = "2026-12-14";
 const updatedLabel = new Date(`${updated}T00:00:00`).toLocaleDateString(
   "en-US",
   { year: "numeric", month: "long", day: "numeric" },
@@ -72,8 +72,8 @@ const structuredData = {
           <p>
             The site loads page assets from its own domain. When you validate
             files, RomVerify downloads public DAT files from the Libretro
-            database mirror on GitHub. It also serves one bundled Nintendo DS
-            DAT from this site.
+            database mirror on GitHub, with jsDelivr as a fallback CDN. It also
+            serves one bundled Nintendo DS DAT from this site.
           </p>
           <p>
             RomVerify does not send file names, hashes, or validation results to
@@ -119,6 +119,7 @@ const structuredData = {
         <ul class="text-muted-foreground list-disc space-y-2 pl-5">
           <li>Cloudflare provides hosting and network security.</li>
           <li>GitHub provides the source repository and DAT mirror.</li>
+          <li>jsDelivr provides a fallback CDN for DAT files.</li>
           <li>No-Intro and Redump publish the DAT data.</li>
         </ul>
       </section>
