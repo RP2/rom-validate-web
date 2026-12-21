@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -51,11 +51,14 @@ declare global {
   }
 }
 
+const PAGE_SIZE = 50;
+
 export default function ValidationResults() {
   const [results, setResults] = useState<ValidationResult[]>([]);
   const [summary, setSummary] = useState<ValidationSummary | null>(null);
   const [selectedPlatform, setSelectedPlatform] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   // Load results from global state
   useEffect(() => {
@@ -63,6 +66,7 @@ export default function ValidationResults() {
       if (window.validationResults) {
         const validationResults = window.validationResults;
         setResults(validationResults);
+        setVisibleCount(PAGE_SIZE);
 
         // Calculate summary
         const platforms = [
@@ -102,23 +106,42 @@ export default function ValidationResults() {
     };
   }, []);
 
-  const filteredResults = results.filter((result) => {
-    const platformMatch =
-      selectedPlatform === "all" || result.platform === selectedPlatform;
-    const statusMatch =
-      selectedStatus === "all" || result.status === selectedStatus;
-    return platformMatch && statusMatch;
-  });
+  const filteredResults = useMemo(
+    () =>
+      results.filter((result) => {
+        const platformMatch =
+          selectedPlatform === "all" || result.platform === selectedPlatform;
+        const statusMatch =
+          selectedStatus === "all" || result.status === selectedStatus;
+        return platformMatch && statusMatch;
+      }),
+    [results, selectedPlatform, selectedStatus],
+  );
 
-  const filesToRename = results.filter(
-    (result) =>
-      result.status === "renamed" && result.suggestedName && result.file,
+  const visibleResults = filteredResults.slice(0, visibleCount);
+
+  const filesToRename = useMemo(
+    () =>
+      results.filter(
+        (result) =>
+          result.status === "renamed" && result.suggestedName && result.file,
+      ),
+    [results],
   );
 
   // "invalid" means size matched but hashes did not: still unverified.
-  const unknownFiles = results.filter(
-    (result) => result.status === "unknown" || result.status === "invalid",
+  const unknownFiles = useMemo(
+    () =>
+      results.filter(
+        (result) => result.status === "unknown" || result.status === "invalid",
+      ),
+    [results],
   );
+
+  const selectStatus = (status: string) => {
+    setSelectedStatus(status);
+    setVisibleCount(PAGE_SIZE);
+  };
 
   const [isZipping, setIsZipping] = useState(false);
 
@@ -239,6 +262,7 @@ export default function ValidationResults() {
     setSummary(null);
     setSelectedPlatform("all");
     setSelectedStatus("all");
+    setVisibleCount(PAGE_SIZE);
 
     // Dispatch custom event to clear progress section only
     window.dispatchEvent(new CustomEvent("clearProgress"));
@@ -402,35 +426,35 @@ export default function ValidationResults() {
             <Button
               variant={selectedStatus === "all" ? "default" : "outline"}
               size="sm"
-              onClick={() => setSelectedStatus("all")}
+              onClick={() => selectStatus("all")}
             >
               All Status
             </Button>
             <Button
               variant={selectedStatus === "valid" ? "default" : "outline"}
               size="sm"
-              onClick={() => setSelectedStatus("valid")}
+              onClick={() => selectStatus("valid")}
             >
               Valid
             </Button>
             <Button
               variant={selectedStatus === "invalid" ? "default" : "outline"}
               size="sm"
-              onClick={() => setSelectedStatus("invalid")}
+              onClick={() => selectStatus("invalid")}
             >
               Invalid
             </Button>
             <Button
               variant={selectedStatus === "unknown" ? "default" : "outline"}
               size="sm"
-              onClick={() => setSelectedStatus("unknown")}
+              onClick={() => selectStatus("unknown")}
             >
               Unknown
             </Button>
             <Button
               variant={selectedStatus === "renamed" ? "default" : "outline"}
               size="sm"
-              onClick={() => setSelectedStatus("renamed")}
+              onClick={() => selectStatus("renamed")}
             >
               Renamed
             </Button>
@@ -438,7 +462,12 @@ export default function ValidationResults() {
 
           {/* Results List */}
           <div className="space-y-4 overflow-hidden">
-            {filteredResults.map((result, index) => (
+            {filteredResults.length === 0 && (
+              <p className="text-muted-foreground text-sm">
+                No files match this filter.
+              </p>
+            )}
+            {visibleResults.map((result, index) => (
               <div
                 key={`${result.filename}-${index}`}
                 className="border-border rounded-lg border p-4"
@@ -801,6 +830,28 @@ export default function ValidationResults() {
               </div>
             ))}
           </div>
+
+          {filteredResults.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-muted-foreground text-sm">
+                Showing {visibleResults.length} of {filteredResults.length}
+              </p>
+              {visibleResults.length < filteredResults.length && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                >
+                  Show{" "}
+                  {Math.min(
+                    PAGE_SIZE,
+                    filteredResults.length - visibleResults.length,
+                  )}{" "}
+                  more
+                </Button>
+              )}
+            </div>
+          )}
 
           {/* Actions */}
           <div className="border-border mt-6 flex justify-between border-t pt-6">

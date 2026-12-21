@@ -65,6 +65,25 @@ export default function FileUpload() {
     useState<ValidationStats | null>(null);
   const [showProgress, setShowProgress] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const progressBufferRef = useRef(
+    new Map<
+      number,
+      {
+        progress: number;
+        status: "processing" | "completed";
+        startedAt: number;
+      }
+    >(),
+  );
+  const progressTimerRef = useRef<number | null>(null);
+
+  const clearProgressUpdates = () => {
+    if (progressTimerRef.current !== null) {
+      window.clearTimeout(progressTimerRef.current);
+      progressTimerRef.current = null;
+    }
+    progressBufferRef.current.clear();
+  };
 
   // Load supported platforms on component mount
   useEffect(() => {
@@ -75,6 +94,7 @@ export default function FileUpload() {
   // Listen for clear progress event from results component
   useEffect(() => {
     const handleClearProgress = () => {
+      clearProgressUpdates();
       setShowProgress(false);
       setValidationStats(null);
       setIsValidating(false);
@@ -95,6 +115,13 @@ export default function FileUpload() {
       window.removeEventListener("clearProgress", handleClearProgress);
     };
   }, []);
+
+  useEffect(
+    () => () => {
+      clearProgressUpdates();
+    },
+    [],
+  );
 
   // Prevent default browser behavior for drag and drop
   useEffect(() => {
@@ -345,6 +372,7 @@ export default function FileUpload() {
   };
 
   const cancelValidation = () => {
+    clearProgressUpdates();
     // Abort any in-progress validation
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -368,6 +396,7 @@ export default function FileUpload() {
   };
 
   const clearAllFiles = () => {
+    clearProgressUpdates();
     setFiles([]);
     // If no files remain, also hide progress
     setShowProgress(false);
@@ -375,6 +404,7 @@ export default function FileUpload() {
   };
 
   const startValidation = async () => {
+    clearProgressUpdates();
     // Only validate files that haven't been validated yet
     const pendingFiles = files.filter((f) => f.status === "pending");
     if (pendingFiles.length === 0) return;
@@ -399,6 +429,39 @@ export default function FileUpload() {
       const fileIndexMap = new Map<File, number>();
       pendingFiles.forEach((f, i) => fileIndexMap.set(f.file, i));
 
+      const flushProgress = () => {
+        if (progressTimerRef.current !== null) {
+          window.clearTimeout(progressTimerRef.current);
+          progressTimerRef.current = null;
+        }
+
+        const buffered = progressBufferRef.current;
+        if (buffered.size === 0) return;
+        progressBufferRef.current = new Map();
+
+        setFiles((prev) =>
+          prev.map((f) => {
+            const pendingIndex = fileIndexMap.get(f.file);
+            if (pendingIndex === undefined) return f;
+
+            const update = buffered.get(pendingIndex);
+            if (!update) return f;
+
+            return {
+              ...f,
+              status: update.status,
+              progress: Math.max(f.progress, update.progress),
+              timeStarted: f.timeStarted || update.startedAt,
+            };
+          }),
+        );
+      };
+
+      const scheduleProgressFlush = () => {
+        if (progressTimerRef.current !== null) return;
+        progressTimerRef.current = window.setTimeout(flushProgress, 100);
+      };
+
       // Set stage to hashing
       setValidationStats((prev) =>
         prev ? { ...prev, currentStage: "hashing" } : null,
@@ -411,48 +474,45 @@ export default function FileUpload() {
       const results = await validateROMs(
         fileList,
         (current, _total, _currentFileName, stage, fileProgress = 0) => {
+          if (abortController.signal.aborted) return;
           // Only update the specific file being reported.
           // In parallel mode, files complete out of order, so we must NOT
           // infer completion of other files from index ordering.
           if (current >= 1) {
             const pendingIndex = current - 1;
 
-            setFiles((prev) =>
-              prev.map((f) => {
-                const pIdx = fileIndexMap.get(f.file);
-                if (pIdx !== pendingIndex) return f; // Not this file — skip
+            // Stage-scaled progress: hashing fills 0-90%, loading-dats is
+            // 90%, validating fills the remaining 10%.
+            let scaled: number;
+            if (stage === "hashing") {
+              scaled = fileProgress * 0.9;
+            } else if (stage === "loading-dats") {
+              scaled = 90;
+            } else {
+              scaled = 90 + fileProgress * 0.1;
+            }
 
-                // Stage-scaled progress: hashing fills 0-90%, loading-dats is
-                // 90%, validating fills the remaining 10%.
-                let scaled: number;
-                if (stage === "hashing") {
-                  scaled = fileProgress * 0.9;
-                } else if (stage === "loading-dats") {
-                  scaled = 90;
-                } else {
-                  scaled = 90 + fileProgress * 0.1;
-                }
+            // A file is completed only when validating reaches 100%.
+            const completed = stage === "validating" && fileProgress >= 100;
+            const existing = progressBufferRef.current.get(pendingIndex);
 
-                // A file is completed only when validating reaches 100%.
-                const newStatus =
-                  stage === "validating" && fileProgress >= 100
-                    ? ("completed" as const)
-                    : ("processing" as const);
-
-                return {
-                  ...f,
-                  status: newStatus,
-                  progress: Math.max(f.progress, scaled),
-                  timeStarted: f.timeStarted || Date.now(),
-                };
-              }),
-            );
+            progressBufferRef.current.set(pendingIndex, {
+              progress: Math.max(existing?.progress ?? 0, scaled),
+              status:
+                completed || existing?.status === "completed"
+                  ? "completed"
+                  : "processing",
+              startedAt: existing?.startedAt ?? Date.now(),
+            });
+            scheduleProgressFlush();
           }
         },
         selectedPlatform !== "auto" ? selectedPlatform : undefined,
         getParallelWorkerCount(),
         abortController.signal,
       );
+
+      flushProgress();
 
       if (abortController.signal.aborted) {
         // A file marked complete without a result (its batch was interrupted)
