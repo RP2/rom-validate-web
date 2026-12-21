@@ -4,7 +4,7 @@ import { SITE_NAME } from "@/consts";
 
 const pageDescription =
   "Learn how ROM hashes, No-Intro and Redump DAT files, and good dump checks work. See what valid, renamed, invalid, and unknown results mean.";
-const updated = "2026-11-29";
+const updated = "2026-12-20";
 const updatedLabel = new Date(`${updated}T00:00:00`).toLocaleDateString(
   "en-US",
   { year: "numeric", month: "long", day: "numeric" },
@@ -216,7 +216,8 @@ const structuredData = [
           </li>
           <li>
             RomVerify loads the platform DAT from memory or IndexedDB. Cache
-            entries expire after 24 hours.
+            entries refresh after 24 hours. If a refresh fails, RomVerify keeps
+            using the last cached copy.
           </li>
           <li>
             RomVerify compares the hashes and reports valid, renamed, invalid,
@@ -346,8 +347,9 @@ const structuredData = [
         <h2 class="text-2xl font-semibold">Privacy</h2>
         <p class="text-muted-foreground">
           RomVerify processes ROM files in your browser and does not upload
-          them. It caches DAT files in IndexedDB for 24 hours and stores theme
-          and validation settings in localStorage. It has no analytics or
+          them. It caches DAT files in IndexedDB and refreshes them every 24
+          hours. It keeps the last cached copy if a refresh fails. It stores
+          theme and validation settings in localStorage. It has no analytics or
           tracking scripts.
         </p>
         <p class="text-sm">
