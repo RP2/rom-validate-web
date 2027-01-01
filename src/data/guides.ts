@@ -27,8 +27,8 @@ export interface Guide {
 export const GUIDES: Guide[] = [
   {
     slug: "what-is-a-good-dump",
-    title: "What Is a Good Dump?",
-    metaTitle: "What Is a Good Dump? ROM Verification Guide | RomVerify",
+    title: "What is a good dump?",
+    metaTitle: "What is a good dump? ROM verification guide | RomVerify",
     description:
       "A good dump matches a trusted ROM database entry in size and hash. Learn what that means and how to check a file in your browser.",
     summary:
@@ -38,7 +38,7 @@ export const GUIDES: Guide[] = [
         heading: "What a good dump is",
         paragraphs: [
           "A good dump is a byte-for-byte copy of a game ROM or disc image that matches an entry in a verification database. No-Intro calls these verified dumps for cartridge and handheld games. Redump uses the same idea for optical discs.",
-          "A dump is a file copied from a game cartridge or disc. The copy is only useful for checking if it matches a known release. A match tells you the file is the same as the reference dump, not that every byte is legal to share.",
+          "A dump is a file copied from a game cartridge or disc. A match shows the file equals the reference dump. It does not make sharing the file legal.",
         ],
       },
       {
@@ -60,7 +60,7 @@ export const GUIDES: Guide[] = [
         ],
         bullets: [
           "Bad dump: the cartridge or drive failed while reading, so bytes are wrong or missing.",
-          "Different revision or region: the file is a valid dump of another release, such as a later revision or a different region.",
+          "Different revision or region: the file is a valid dump of a different release.",
           "Header or wrapper differences: a copier header, container format, or compressed image changes the bytes.",
           "Trimmed or padded file: cutting padding or adding filler changes the size and hash.",
           "Hack, translation, or homebrew: these are modified games and usually have no DAT entry.",
@@ -143,7 +143,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "Hashes are not encryption",
         paragraphs: [
-          "A hash cannot be reversed back into the file. Hashing is also not a security scan: a matching hash only proves the file equals the reference copy in the database.",
+          "A hash cannot be reversed back into the file. A hash is not a security scan. A match proves the file equals the reference copy in the database.",
           "RomVerify calculates hashes in your browser with Web Workers. The file and its hashes never leave your device.",
         ],
       },
@@ -152,8 +152,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "no-intro-vs-redump",
-    title: "No-Intro vs Redump DAT Files",
-    metaTitle: "No-Intro vs Redump DAT Files Explained | RomVerify",
+    title: "No-Intro vs Redump DAT files",
+    metaTitle: "No-Intro vs Redump DAT files explained | RomVerify",
     description:
       "No-Intro covers cartridge and handheld ROMs. Redump covers optical discs. See how the two DAT databases differ and which one applies.",
     summary:
@@ -164,7 +164,7 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           "No-Intro is a community project that documents cartridge and handheld games. Its DAT files list each release with its official name, size, and hashes.",
           "Redump documents optical discs, including PlayStation, GameCube, Wii, and Dreamcast discs. Its DAT files describe disc images and tracks with the same fields.",
-          "The two databases do not overlap. A system appears in one or the other, so a file is checked against one database only.",
+          "In RomVerify, each system uses one database. A file is checked against one database only.",
         ],
       },
       {
@@ -194,7 +194,7 @@ export const GUIDES: Guide[] = [
         heading: "How RomVerify loads DAT files",
         paragraphs: [
           "RomVerify downloads the DAT for a platform from Libretro's database mirror, with a CDN fallback. It caches each DAT in IndexedDB for 24 hours and keeps the last cached copy if a refresh fails.",
-          "Nintendo DS is a special case. RomVerify bundles an encrypted DAT from No-Intro because the Libretro mirror does not publish it, and checks files against both the regular and encrypted DAT.",
+          "Nintendo DS is a special case. RomVerify bundles an encrypted DAT from No-Intro because the Libretro mirror does not publish it. RomVerify checks files against both the regular and encrypted DAT.",
         ],
       },
       {
@@ -209,8 +209,8 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "invalid-vs-unknown-roms",
-    title: "Invalid vs Unknown ROMs: What They Mean",
-    metaTitle: "Invalid vs Unknown ROMs: What They Mean | RomVerify",
+    title: "Invalid vs unknown ROMs: what they mean",
+    metaTitle: "Invalid vs unknown ROMs: what they mean | RomVerify",
     description:
       "Invalid means the size matches a DAT entry but the hashes differ. Unknown means no match exists. See what each result means and what to try.",
     summary:
@@ -219,7 +219,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "The difference in one sentence",
         paragraphs: [
-          "Invalid points at a specific release whose records are close to your file. Unknown means the loaded DAT has no matching size or hash at all.",
+          "Invalid means the file size matched an entry in the DAT, but the hashes did not. Unknown means the loaded DAT has no entry with a matching size or hash.",
           "The distinction is useful for diagnosis. Invalid often means a different revision or a damaged file. Unknown often means a hack, homebrew, or a format the DAT does not describe.",
         ],
       },

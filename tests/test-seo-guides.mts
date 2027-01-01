@@ -8,10 +8,10 @@ import { GUIDES, guidePath } from "../src/data/guides.js";
 console.log("🔍 Testing ROM validation guides\n");
 
 const expectedGuides = [
-  ["what-is-a-good-dump", "What Is a Good Dump?"],
+  ["what-is-a-good-dump", "What is a good dump?"],
   ["rom-hashes-explained", "CRC32, MD5, and SHA-1 for ROMs"],
-  ["no-intro-vs-redump", "No-Intro vs Redump DAT Files"],
-  ["invalid-vs-unknown-roms", "Invalid vs Unknown ROMs: What They Mean"],
+  ["no-intro-vs-redump", "No-Intro vs Redump DAT files"],
+  ["invalid-vs-unknown-roms", "Invalid vs unknown ROMs: what they mean"],
 ] as const;
 
 const failures: string[] = [];

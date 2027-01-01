@@ -16,11 +16,12 @@ const { page } = Astro.props;
 const path = platformPath(page.slug);
 const updated = PAGE_UPDATED.platforms;
 const extensions = page.extensions.join(", ");
+const extensionWord = page.extensions.length === 1 ? "extension" : "extensions";
 
 const faqs = [
   {
     q: `How do I check a ${page.name} file?`,
-    a: `Drop the file on the RomVerify home page. ${page.name} files use the ${extensions} extensions. RomVerify hashes the file in your browser and compares it with the ${page.database} DAT.`,
+    a: `Drop the file on the RomVerify home page. ${page.name} files use the ${extensions} ${extensionWord}. RomVerify hashes the file in your browser and compares it with the ${page.database} DAT.`,
   },
   {
     q: `Which DAT does RomVerify use for ${page.name}?`,
@@ -148,8 +149,8 @@ const structuredData = [
         <p class="text-muted-foreground">
           RomVerify calculates CRC32, MD5, and SHA-1 in Web Workers. Files stay
           on your device. The {page.database} DAT loads from Libretro's database mirror
-          and caches in IndexedDB for 24 hours, with the last cached copy kept if
-          a refresh fails.
+          and caches in IndexedDB for 24 hours. If a refresh fails, RomVerify keeps
+          the last cached copy.
         </p>
       </section>
 
