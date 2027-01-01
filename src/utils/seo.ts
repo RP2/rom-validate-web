@@ -7,8 +7,6 @@ import {
   SITE_URL,
 } from "@/consts";
 
-export const SITE_ORIGIN = new URL(SITE_URL).origin;
-
 export function absoluteUrl(path: string): string {
   return new URL(path, SITE_URL).href;
 }
