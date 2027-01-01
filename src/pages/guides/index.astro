@@ -1,0 +1,80 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { GUIDES, guidePath } from "@/data/guides";
+import { PAGE_UPDATED } from "@/data/page-dates";
+import { breadcrumbSchema, webPageSchema } from "@/utils/seo";
+import { SITE_NAME } from "@/consts";
+
+const description =
+  "Guides to ROM hashes, No-Intro and Redump DAT files, good dumps, and validation results.";
+const structuredData = [
+  webPageSchema({
+    name: "ROM validation guides",
+    description,
+    path: "/guides/",
+    dateModified: PAGE_UPDATED.guides,
+  }),
+  breadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Guides", path: "/guides/" },
+  ]),
+];
+---
+
+<Layout
+  title={`ROM Validation Guides | ${SITE_NAME}`}
+  description={description}
+  structuredData={structuredData}
+>
+  <main class="container mx-auto max-w-3xl px-4 py-10">
+    <div class="space-y-8">
+      <header class="space-y-4 text-center">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+          ROM validation guides
+        </h1>
+        <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
+          Short guides to good dumps, ROM hashes, DAT files, and validation
+          results.
+        </p>
+      </header>
+
+      <section class="border-border space-y-6 border-t pt-8">
+        <ul class="space-y-6">
+          {
+            GUIDES.map((guide) => (
+              <li class="space-y-1">
+                <h2 class="text-xl font-semibold">
+                  <a
+                    class="text-primary hover:underline"
+                    href={guidePath(guide.slug)}
+                  >
+                    {guide.title}
+                  </a>
+                </h2>
+                <p class="text-muted-foreground">{guide.summary}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="border-border space-y-3 border-t pt-8 text-sm">
+        <p class="text-muted-foreground">
+          Read <a class="text-primary hover:underline" href="/about/"
+            >how ROM validation works</a
+          >
+          for the full technical walkthrough, or see
+          <a class="text-primary hover:underline" href="/platforms/"
+            >supported platforms</a
+          >.
+        </p>
+        <p>
+          <a
+            class="text-primary text-lg font-medium hover:underline"
+            href="/#upload">Check your ROM files now</a
+          >
+        </p>
+      </section>
+    </div>
+  </main>
+</Layout>

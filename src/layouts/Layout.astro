@@ -9,6 +9,7 @@ import {
   SITE_TAGLINE,
   SITE_URL,
 } from "@/consts";
+import { WEBSITE_SCHEMA } from "@/utils/seo";
 
 export interface Props {
   title: string;
@@ -29,7 +30,14 @@ const {
 const site = Astro.site ?? new URL(SITE_URL);
 const canonical = new URL(Astro.url.pathname, site);
 const imageUrl = new URL(image, site);
-const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
+const jsonLd = JSON.stringify([
+  WEBSITE_SCHEMA,
+  ...(Array.isArray(structuredData)
+    ? structuredData
+    : structuredData
+      ? [structuredData]
+      : []),
+]);
 ---
 
 <html lang="en" class="h-full">
@@ -87,7 +95,13 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="application-name" content={SITE_NAME} />
-    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    {
+      noindex ? (
+        <meta name="robots" content="noindex,nofollow" />
+      ) : (
+        <meta name="robots" content="index,follow,max-image-preview:large" />
+      )
+    }
     <link rel="canonical" href={canonical} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -104,6 +118,7 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${SITE_NAME}. ${SITE_TAGLINE}`} />
@@ -125,18 +140,14 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
       media="(prefers-color-scheme: dark)"
     />
 
-    {
-      jsonLd && (
-        <script type="application/ld+json" is:inline set:html={jsonLd} />
-      )
-    }
+    <script type="application/ld+json" is:inline set:html={jsonLd} />
 
     <title>{title}</title>
   </head>
   <body
     class="bg-background text-foreground flex min-h-full flex-col antialiased"
   >
-    <Header client:load />
+    <Header client:idle />
     <div class="flex-1">
       <slot />
     </div>
@@ -148,6 +159,8 @@ const jsonLd = structuredData ? JSON.stringify(structuredData) : undefined;
         <nav class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Footer">
           <a class="hover:text-foreground" href="/">Home</a>
           <a class="hover:text-foreground" href="/about/">How it works</a>
+          <a class="hover:text-foreground" href="/platforms/">Platforms</a>
+          <a class="hover:text-foreground" href="/guides/">Guides</a>
           <a class="hover:text-foreground" href="/privacy/">Privacy</a>
           <a class="hover:text-foreground" href="/legal/">Legal</a>
           <a

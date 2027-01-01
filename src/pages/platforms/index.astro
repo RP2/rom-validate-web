@@ -1,0 +1,105 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PLATFORM_PAGES, platformPath } from "@/data/platform-pages";
+import { PAGE_UPDATED } from "@/data/page-dates";
+import { breadcrumbSchema, webPageSchema } from "@/utils/seo";
+import { SITE_NAME } from "@/consts";
+
+const description =
+  "Systems supported by RomVerify, with file extensions and No-Intro or Redump DAT sources for each.";
+const structuredData = [
+  webPageSchema({
+    name: "Supported ROM platforms and DAT sources",
+    description,
+    path: "/platforms/",
+    dateModified: PAGE_UPDATED.platforms,
+  }),
+  breadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Platforms", path: "/platforms/" },
+  ]),
+];
+---
+
+<Layout
+  title={`Supported ROM Platforms & DAT Sources | ${SITE_NAME}`}
+  description={description}
+  structuredData={structuredData}
+>
+  <main class="container mx-auto max-w-3xl px-4 py-10">
+    <div class="space-y-8">
+      <header class="space-y-4 text-center">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+          Supported ROM platforms and DAT sources
+        </h1>
+        <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
+          RomVerify checks cartridge and handheld ROMs against No-Intro and
+          optical disc images against Redump. Validation runs in your browser.
+        </p>
+      </header>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <p class="text-muted-foreground">
+          Each platform page lists its file extensions, DAT source, and
+          platform-specific notes. Drop a file on the
+          <a class="text-primary hover:underline" href="/#upload">validator</a> to
+          check it. RomVerify detects the platform from the file extension and disc
+          header, then hashes the file with CRC32, MD5, and SHA-1.
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-border border-b">
+                <th class="py-2 pr-4 font-semibold">Platform</th>
+                <th class="py-2 pr-4 font-semibold">Extensions</th>
+                <th class="py-2 pr-4 font-semibold">Database</th>
+                <th class="py-2 font-semibold">DAT file</th>
+              </tr>
+            </thead>
+            <tbody class="text-muted-foreground">
+              {
+                PLATFORM_PAGES.map((platform) => (
+                  <tr class="border-border border-b last:border-b-0">
+                    <td class="py-2 pr-4">
+                      <a
+                        class="text-primary hover:underline"
+                        href={platformPath(platform.slug)}
+                      >
+                        {platform.name}
+                      </a>
+                    </td>
+                    <td class="py-2 pr-4 font-mono">
+                      {platform.extensions.join(", ")}
+                    </td>
+                    <td class="py-2 pr-4">{platform.database}</td>
+                    <td class="py-2">{platform.dat}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="border-border space-y-3 border-t pt-8 text-sm">
+        <p class="text-muted-foreground">
+          New to ROM verification? Start with
+          <a
+            class="text-primary hover:underline"
+            href="/guides/what-is-a-good-dump/">what a good dump is</a
+          >
+          or read
+          <a class="text-primary hover:underline" href="/about/"
+            >how ROM validation works</a
+          >.
+        </p>
+        <p>
+          <a
+            class="text-primary text-lg font-medium hover:underline"
+            href="/#upload">Check your ROM files now</a
+          >
+        </p>
+      </section>
+    </div>
+  </main>
+</Layout>

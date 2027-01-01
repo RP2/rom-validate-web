@@ -2,7 +2,15 @@
 import Layout from "@/layouts/Layout.astro";
 import FileUpload from "@/components/FileUpload.tsx";
 import ValidationResults from "@/components/ValidationResults.tsx";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/consts";
+import {
+  AUTHOR_NAME,
+  AUTHOR_URL,
+  REPO_URL,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+} from "@/consts";
+import { absoluteUrl, faqSchema } from "@/utils/seo";
 
 const faqs = [
   {
@@ -36,7 +44,7 @@ const structuredData = [
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: SITE_NAME,
-    url: "https://arv.rileyperalta.com/",
+    url: absoluteUrl("/"),
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any (web browser)",
     browserRequirements: "Requires JavaScript",
@@ -56,23 +64,12 @@ const structuredData = [
     ],
     creator: {
       "@type": "Person",
-      name: "Riley Peralta",
-      url: "https://github.com/RP2",
+      name: AUTHOR_NAME,
+      url: AUTHOR_URL,
     },
-    sameAs: ["https://github.com/RP2/rom-validate-web"],
+    sameAs: [REPO_URL],
   },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.q,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.a,
-      },
-    })),
-  },
+  faqSchema(faqs),
 ];
 ---
 

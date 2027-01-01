@@ -1,27 +1,24 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import { SITE_NAME } from "@/consts";
+import { PAGE_UPDATED } from "@/data/page-dates";
+import { webPageSchema } from "@/utils/seo";
 
 const description =
   "Legal notice for RomVerify: affiliation, acceptable use, DAT attribution, warranty, and license.";
-const updated = "2026-12-14";
+const path = "/legal/";
+const updated = PAGE_UPDATED.legal;
 const updatedLabel = new Date(`${updated}T00:00:00`).toLocaleDateString(
   "en-US",
   { year: "numeric", month: "long", day: "numeric" },
 );
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
+const structuredData = webPageSchema({
   name: "Legal notice",
   description,
+  path,
   dateModified: updated,
-  isPartOf: {
-    "@type": "WebSite",
-    name: SITE_NAME,
-    url: "https://arv.rileyperalta.com/",
-  },
-};
+});
 ---
 
 <Layout
