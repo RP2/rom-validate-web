@@ -153,34 +153,70 @@ const jsonLd = JSON.stringify([
     </div>
     <footer class="border-border border-t">
       <div
-        class="text-muted-foreground container mx-auto flex max-w-4xl flex-col gap-2 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between"
+        class="container mx-auto grid max-w-4xl gap-8 px-4 py-10 text-sm sm:grid-cols-3"
       >
-        <p>{SITE_NAME}. Private ROM hash checking in your browser.</p>
-        <nav class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Footer">
-          <a class="hover:text-foreground" href="/">Home</a>
-          <a class="hover:text-foreground" href="/about/">How it works</a>
-          <a class="hover:text-foreground" href="/platforms/">Platforms</a>
-          <a class="hover:text-foreground" href="/guides/">Guides</a>
-          <a class="hover:text-foreground" href="/privacy/">Privacy</a>
-          <a class="hover:text-foreground" href="/legal/">Legal</a>
-          <a
-            class="hover:text-foreground"
-            href="https://github.com/RP2/rom-validate-web"
-            target="_blank"
-            rel="noopener noreferrer">GitHub</a
+        <div class="space-y-2">
+          <p class="text-base font-semibold">{SITE_NAME}</p>
+          <p class="text-muted-foreground">
+            Private ROM hash checking in your browser. No uploads, no account,
+            no tracking.
+          </p>
+        </div>
+
+        <nav aria-label="Site" class="space-y-2">
+          <p
+            class="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
           >
-          <a
-            class="hover:text-foreground"
-            href="https://no-intro.org/"
-            target="_blank"
-            rel="noopener noreferrer">No-Intro</a
+            Site
+          </p>
+          <ul class="text-muted-foreground space-y-1">
+            <li><a class="hover:text-foreground" href="/">Home</a></li>
+            <li>
+              <a class="hover:text-foreground" href="/about/">How it works</a>
+            </li>
+            <li>
+              <a class="hover:text-foreground" href="/platforms/">Platforms</a>
+            </li>
+            <li><a class="hover:text-foreground" href="/guides/">Guides</a></li>
+            <li>
+              <a class="hover:text-foreground" href="/privacy/">Privacy</a>
+            </li>
+            <li><a class="hover:text-foreground" href="/legal/">Legal</a></li>
+          </ul>
+        </nav>
+
+        <nav aria-label="External resources" class="space-y-2">
+          <p
+            class="text-muted-foreground text-xs font-semibold tracking-wide uppercase"
           >
-          <a
-            class="hover:text-foreground"
-            href="http://redump.org/"
-            target="_blank"
-            rel="noopener noreferrer">Redump</a
-          >
+            Resources
+          </p>
+          <ul class="text-muted-foreground space-y-1">
+            <li>
+              <a
+                class="hover:text-foreground"
+                href="https://github.com/RP2/rom-validate-web"
+                target="_blank"
+                rel="noopener noreferrer">GitHub</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-foreground"
+                href="https://no-intro.org/"
+                target="_blank"
+                rel="noopener noreferrer">No-Intro</a
+              >
+            </li>
+            <li>
+              <a
+                class="hover:text-foreground"
+                href="http://redump.org/"
+                target="_blank"
+                rel="noopener noreferrer">Redump</a
+              >
+            </li>
+          </ul>
         </nav>
       </div>
     </footer>
