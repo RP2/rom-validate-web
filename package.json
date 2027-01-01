@@ -23,7 +23,10 @@
     "test:parser": "tsx tests/test-parser.mts",
     "test:hash-calculators": "tsx tests/test-hash-calculators.mts",
     "test:disc-detection": "tsx tests/test-disc-detection.mts",
-    "test": "npm run test:config && npm run test:validation && npm run test:validate-rom && npm run test:parser && npm run test:hash-calculators && npm run test:disc-detection && npm run test:worker-pool && npm run test:dat-loader && npm run test:dat-cache"
+    "test:seo-dates": "tsx tests/test-seo-dates.mts",
+    "test:seo-platforms": "tsx tests/test-seo-platforms.mts",
+    "test:seo-guides": "tsx tests/test-seo-guides.mts",
+    "test": "npm run test:config && npm run test:validation && npm run test:validate-rom && npm run test:parser && npm run test:hash-calculators && npm run test:disc-detection && npm run test:worker-pool && npm run test:dat-loader && npm run test:dat-cache && npm run test:seo-dates && npm run test:seo-platforms && npm run test:seo-guides"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",

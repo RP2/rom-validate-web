@@ -1,0 +1,191 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { PLATFORM_PAGES, platformPath } from "@/data/platform-pages";
+import { PAGE_UPDATED } from "@/data/page-dates";
+import { SITE_NAME } from "@/consts";
+import { breadcrumbSchema, faqSchema, webPageSchema } from "@/utils/seo";
+
+export function getStaticPaths() {
+  return PLATFORM_PAGES.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const path = platformPath(page.slug);
+const updated = PAGE_UPDATED.platforms;
+const extensions = page.extensions.join(", ");
+const extensionWord = page.extensions.length === 1 ? "extension" : "extensions";
+
+const faqs = [
+  {
+    q: `How do I check a ${page.name} file?`,
+    a: `Drop the file on the RomVerify home page. ${page.name} files use the ${extensions} ${extensionWord}. RomVerify hashes the file in your browser and compares it with the ${page.database} DAT.`,
+  },
+  {
+    q: `Which DAT does RomVerify use for ${page.name}?`,
+    a: `${page.name} uses the ${page.database} database. The DAT file is ${page.dat}. RomVerify downloads it from Libretro's database mirror and caches it for 24 hours.`,
+  },
+  {
+    q: `Does RomVerify upload ${page.name} files?`,
+    a: `No. Hashing and validation run in Web Workers in your browser. ${page.name} files never leave your device. The only network requests are for page assets and the DAT file.`,
+  },
+];
+
+const structuredData = [
+  webPageSchema({
+    name: `${page.name} ROM validation`,
+    description: page.metaDescription,
+    path,
+    dateModified: updated,
+  }),
+  breadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Platforms", path: "/platforms/" },
+    { name: page.name, path },
+  ]),
+  faqSchema(faqs),
+];
+---
+
+<Layout
+  title={`${page.name} ROM Validator & Hash Checker | ${SITE_NAME}`}
+  description={page.metaDescription}
+  structuredData={structuredData}
+>
+  <main class="container mx-auto max-w-3xl px-4 py-10">
+    <div class="space-y-8">
+      <nav aria-label="Breadcrumb" class="text-muted-foreground text-sm">
+        <ol class="flex flex-wrap gap-2">
+          <li><a class="hover:text-foreground" href="/">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <a class="hover:text-foreground" href="/platforms/">Platforms</a>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{page.name}</li>
+        </ol>
+      </nav>
+
+      <header class="space-y-4">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+          {page.name} ROM validation
+        </h1>
+        <p class="text-muted-foreground text-lg">{page.summary}</p>
+      </header>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">Platform facts</h2>
+        <dl class="grid gap-3 text-sm sm:grid-cols-3">
+          <div class="space-y-1">
+            <dt class="font-semibold">Extensions</dt>
+            <dd class="text-muted-foreground font-mono">{extensions}</dd>
+          </div>
+          <div class="space-y-1">
+            <dt class="font-semibold">Database</dt>
+            <dd class="text-muted-foreground">{page.database}</dd>
+          </div>
+          <div class="space-y-1">
+            <dt class="font-semibold">DAT file</dt>
+            <dd class="text-muted-foreground">{page.dat}</dd>
+          </div>
+        </dl>
+        <ul class="text-muted-foreground list-disc space-y-2 pl-5">
+          {page.notes.map((note) => <li>{note}</li>)}
+        </ul>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">What results mean</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-border border-b">
+                <th class="py-2 pr-4 font-semibold">Result</th>
+                <th class="py-2 font-semibold">Meaning</th>
+              </tr>
+            </thead>
+            <tbody class="text-muted-foreground">
+              <tr class="border-border border-b">
+                <td class="text-foreground py-2 pr-4 font-medium">Valid</td>
+                <td class="py-2">
+                  Hashes match a DAT entry and the file name matches the
+                  official name.
+                </td>
+              </tr>
+              <tr class="border-border border-b">
+                <td class="text-foreground py-2 pr-4 font-medium">Renamed</td>
+                <td class="py-2">
+                  Hashes match, but the file name differs. Download the official
+                  name.
+                </td>
+              </tr>
+              <tr class="border-border border-b">
+                <td class="text-foreground py-2 pr-4 font-medium">Invalid</td>
+                <td class="py-2">
+                  The size matches an entry, but the hashes differ.
+                </td>
+              </tr>
+              <tr class="border-border border-b">
+                <td class="text-foreground py-2 pr-4 font-medium">Unknown</td>
+                <td class="py-2">No size or hash match in the loaded DAT.</td>
+              </tr>
+              <tr>
+                <td class="text-foreground py-2 pr-4 font-medium">
+                  Processing error
+                </td>
+                <td class="py-2"
+                  >The browser could not read or hash the file.</td
+                >
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">How it runs</h2>
+        <p class="text-muted-foreground">
+          RomVerify calculates CRC32, MD5, and SHA-1 in Web Workers. Files stay
+          on your device. The {page.database} DAT loads from Libretro's database mirror
+          and caches in IndexedDB for 24 hours. If a refresh fails, RomVerify keeps
+          the last cached copy.
+        </p>
+      </section>
+
+      <section class="border-border space-y-4 border-t pt-8">
+        <h2 class="text-2xl font-semibold">{page.name} questions</h2>
+        <div class="space-y-3">
+          {
+            faqs.map((faq) => (
+              <div class="space-y-1">
+                <h3 class="font-semibold">{faq.q}</h3>
+                <p class="text-muted-foreground">{faq.a}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="border-border space-y-3 border-t pt-8 text-sm">
+        <p class="text-muted-foreground">
+          See <a class="text-primary hover:underline" href="/platforms/"
+            >all supported platforms</a
+          >, read the <a
+            class="text-primary hover:underline"
+            href="/guides/no-intro-vs-redump/">No-Intro vs Redump guide</a
+          >, or read <a class="text-primary hover:underline" href="/about/"
+            >how ROM validation works</a
+          >.
+        </p>
+        <p>
+          <a
+            class="text-primary text-lg font-medium hover:underline"
+            href="/#upload">Check your {page.name} files</a
+          >
+        </p>
+      </section>
+    </div>
+  </main>
+</Layout>

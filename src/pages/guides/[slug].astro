@@ -1,0 +1,150 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { GUIDES, guidePath } from "@/data/guides";
+import { PAGE_UPDATED } from "@/data/page-dates";
+import { articleSchema, breadcrumbSchema, webPageSchema } from "@/utils/seo";
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props;
+const path = guidePath(guide.slug);
+const updated = PAGE_UPDATED.guides;
+const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString(
+  "en-US",
+  { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" },
+);
+const relatedGuides = (guide.related ?? [])
+  .map((slug) => GUIDES.find((item) => item.slug === slug))
+  .filter((item) => item !== undefined);
+
+const structuredData = [
+  articleSchema({
+    headline: guide.title,
+    description: guide.description,
+    path,
+    dateModified: updated,
+  }),
+  webPageSchema({
+    name: guide.title,
+    description: guide.description,
+    path,
+    dateModified: updated,
+  }),
+  breadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Guides", path: "/guides/" },
+    { name: guide.title, path },
+  ]),
+];
+---
+
+<Layout
+  title={guide.metaTitle}
+  description={guide.description}
+  structuredData={structuredData}
+>
+  <main class="container mx-auto max-w-3xl px-4 py-10">
+    <div class="space-y-8">
+      <nav aria-label="Breadcrumb" class="text-muted-foreground text-sm">
+        <ol class="flex flex-wrap gap-2">
+          <li><a class="hover:text-foreground" href="/">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <a class="hover:text-foreground" href="/guides/">Guides</a>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{guide.title}</li>
+        </ol>
+      </nav>
+
+      <header class="space-y-4">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
+          {guide.title}
+        </h1>
+        <p class="text-muted-foreground text-lg">{guide.summary}</p>
+        <p class="text-muted-foreground text-sm">
+          Last updated <time datetime={updated}>{updatedLabel}</time>
+        </p>
+      </header>
+
+      {
+        guide.sections.map((section) => (
+          <section class="border-border space-y-4 border-t pt-8">
+            <h2 class="text-2xl font-semibold">{section.heading}</h2>
+            {section.paragraphs?.map((paragraph) => (
+              <p class="text-muted-foreground">{paragraph}</p>
+            ))}
+            {section.bullets &&
+              (section.ordered ? (
+                <ol class="text-muted-foreground list-decimal space-y-2 pl-5">
+                  {section.bullets.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ol>
+              ) : (
+                <ul class="text-muted-foreground list-disc space-y-2 pl-5">
+                  {section.bullets.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              ))}
+            {section.table && (
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr class="border-border border-b">
+                      {section.table.headers.map((header) => (
+                        <th class="py-2 pr-4 font-semibold">{header}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody class="text-muted-foreground">
+                    {section.table.rows.map((row) => (
+                      <tr class="border-border border-b last:border-b-0">
+                        {row.map((cell) => (
+                          <td class="py-2 pr-4">{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        ))
+      }
+
+      {
+        relatedGuides.length > 0 && (
+          <section class="border-border space-y-3 border-t pt-8">
+            <h2 class="text-2xl font-semibold">Related guides</h2>
+            <ul class="space-y-2 text-sm">
+              {relatedGuides.map((item) => (
+                <li>
+                  <a
+                    class="text-primary hover:underline"
+                    href={guidePath(item.slug)}
+                  >
+                    {item.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <p class="text-center">
+        <a
+          class="text-primary text-lg font-medium hover:underline"
+          href="/#upload">Check your ROM files now</a
+        >
+      </p>
+    </div>
+  </main>
+</Layout>
